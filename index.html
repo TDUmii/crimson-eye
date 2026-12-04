@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Mắt ASCII 3D crimson, dựng trực tiếp bằng code. Một file, chạy offline.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b82243' d='M1 16Q16-3 31 16Q16 35 1 16Z'/%3E%3Ccircle cx='16' cy='16' r='7' fill='black'/%3E%3C/svg%3E">
+<title>Eye - Crimson</title>
+<!--
+Adapted from https://github.com/Deathmetal-1/crimson-ascii-eye
+The 168 x 74 engine, procedural texture, spherical UV projection, iris,
+capillaries, eyelids, lashes and spring gaze follow crimson_eye.py / index.html.
+This version adds offline controls and an optional stronger 3D lighting pass.
+
+MIT License
+
+Copyright (c) 2026 larp.archive
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<style>
+  :root { color-scheme:dark; font:13px/1.5 Consolas,"Courier New",monospace; background:#020203; color:#e2d9d8; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100svh; padding-bottom:64px; display:grid; place-items:center; }
+  main { width:min(100%,1200px,calc((100svh - 88px) * 1.5135135)); position:relative; }
+  canvas { width:100%; height:auto; aspect-ratio:1008/666; display:block; touch-action:manipulation; background:#020203; }
+  canvas:focus-visible, button:focus-visible { outline:2px solid #ec8b9e; outline-offset:3px; }
+  #controls { position:fixed; left:16px; right:16px; bottom:max(12px,env(safe-area-inset-bottom)); display:flex; justify-content:center; flex-wrap:wrap; gap:8px; transition:opacity .2s; }
+  #controls[data-hidden="true"] { opacity:0; pointer-events:none; }
+  #controls:focus-within { opacity:1; pointer-events:auto; }
+  button { min-height:44px; padding:6px 12px; border:1px solid #46232b; border-radius:3px; background:#100c0e; color:#e2d9d8; font:inherit; cursor:pointer; }
+  button:hover,button[aria-pressed="true"] { background:#39101d; border-color:#a5485c; }
+  button:active { background:#621c30; }
+  #help { position:fixed; left:50%; top:16px; transform:translateX(-50%); width:min(570px,calc(100% - 32px)); padding:14px 18px; background:#110d10f5; border:1px solid #62303e; z-index:2; }
+  #help p { margin:5px 0; } #help strong { color:#f0abb8; } #help[hidden] { display:none; }
+  #message { position:fixed; left:16px; top:12px; color:#d3bfc3; pointer-events:none; }
+  .sr { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  @media(max-width:600px) { body { padding-bottom:120px; } main { width:min(100%,calc((100svh - 144px) * 1.5135135)); } button { min-height:44px; font-size:12px; padding:6px 9px; } #controls { left:8px;right:8px;gap:6px; } }
+  @media(prefers-reduced-motion:reduce) { #controls { transition:none; } }
+</style>
+<main aria-label="Eye - Crimson">
+  <h1 class="sr">Mắt ASCII Crimson</h1>
+  <canvas id="eye" width="1008" height="666" tabindex="0" aria-label="Mắt ASCII đỏ, trắng và đen. Di chuyển chuột hoặc chạm để mắt nhìn theo. Dùng phím mũi tên để đổi hướng, Space để tạm dừng."></canvas>
+</main>
+<div id="help" hidden>
+  <p><strong>EYE - CRIMSON / 168 × 74 GLYPHS</strong></p>
+  <p>Di chuyển chuột hoặc chạm vào tranh để đổi hướng nhìn. Nhấp để chớp mắt.</p>
+  <p><strong>Space</strong> tạm dừng · <strong>D</strong> tự chuyển động · <strong>G</strong> glitch · <strong>B</strong> chớp mắt</p>
+  <p><strong>↑ ↓ ← →</strong> hướng nhìn · <strong>+ / -</strong> cỡ đồng tử · <strong>R</strong> đặt lại</p>
+  <p><strong>3</strong> đổi chiều sâu 3D. Khi bật: bóng nhãn cầu, viền iris sâu, phản chiếu giác mạc và parallax rõ hơn.</p>
+  <p><strong>F</strong> toàn màn hình · <strong>P</strong> lưu PNG · <strong>H</strong> trợ giúp · <strong>Esc</strong> đóng trợ giúp</p>
+  <p>Rê chuột vào tranh để mắt nhìn theo. Khi chuột rời tranh, mắt tự chuyển động. Một file offline, dựng trực tiếp bằng code.</p>
+</div>
+<nav id="controls" aria-label="Điều khiển hiệu ứng">
+  <button id="pause" aria-pressed="false" title="Space">Tạm dừng</button>
+  <button id="demo" aria-pressed="false" title="D">Tự chuyển động</button>
+  <button id="glitch" aria-pressed="true" title="G">Glitch: bật</button>
+  <button id="depth" aria-pressed="true" title="3">3D: sâu</button>
+  <button id="full" title="F">Toàn màn hình</button>
+  <button id="helpButton" aria-expanded="false" aria-controls="help" title="H">Trợ giúp</button>
+</nav>
+<div id="message" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+(() => {
+  const COLS=168,ROWS=74,CW=6,CH=9,W=COLS*CW,H=ROWS*CH,N=COLS*ROWS,SCALE=2;
+  const canvas=document.getElementById("eye"),ctx=canvas.getContext("2d",{alpha:false});
+  const $=id=>document.getElementById(id),controls=$("controls"),help=$("help");
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
+  const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
+  // Author's four-band deterministic xerox noise and procedural iris/skin texture.
+  function hn(x,y,s=0) {
+    return .5+.5*(Math.sin(x*2.3+y*3.1+s)*.45+Math.cos(x*5.7-y*4.9+s*1.6)*.30+
+      Math.sin(x*13.1+y*11.7-s*2.1)*.15+Math.cos(x*27.3-y*23.9+s*.7)*.10);
+  }
+  function hash(x,y=0) {let n=Math.imul(x,374761393)+Math.imul(y,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;}
+  const TW=512,texture=new Float32Array(TW*TW*3);
+  for(let y=0;y<TW;y++)for(let x=0;x<TW;x++) {
+    const u=x/(TW-1),v=y/(TW-1),du=u-.5,dv=v-.5,rad=Math.hypot(du,dv),ang=Math.atan2(dv,du);
+    const n1=hn(u*6.5,v*6.5,1.3),n2=hn(u*14,v*14,3.7),n3=hn(u*29,v*29,7.1),fbm=.52*n1+.32*n2+.16*n3;
+    const rays=.48*Math.abs(Math.sin(ang*8+n1*1.4))**3+.36*Math.abs(Math.cos(ang*15-rad*18))**4+
+      .28*Math.abs(Math.sin(ang*27+Math.sin(rad*22)*1.8))**2;
+    const patch=clamp(.28+.52*fbm+.42*rays-.38*Math.exp(-((rad-.17)**2)/.008));
+    const ir=clamp(.42+.58*patch),ig=clamp((patch-.24)*1.05),ib=clamp((patch-.22)*1.08);
+    const cheek=Math.exp(-((u-.26)**2/.08+(v-.78)**2/.06))*.42;
+    const brow=Math.exp(-((u-.72)**2/.10+(v-.22)**2/.05))*.24;
+    const skin=clamp(fbm*.88+cheek+brow-.16),mask=smooth(.38,.30,rad),i=(y*TW+x)*3;
+    texture[i]=mix(clamp(skin*1.12),ir,mask);
+    texture[i+1]=mix(clamp((skin-.28)*1.25),ig,mask);
+    texture[i+2]=mix(clamp((skin-.26)*1.25),ib,mask);
+  }
+  let sr=0,sg=0,sb=0;
+  function sample(u,v) {
+    const fx=clamp(u)*(TW-1),fy=clamp(v)*(TW-1),x=fx|0,y=fy|0;
+    const x1=Math.min(TW-1,x+1),y1=Math.min(TW-1,y+1),dx=fx-x,dy=fy-y;
+    const p=(y*TW+x)*3,q=(y*TW+x1)*3,r=(y1*TW+x)*3,s=(y1*TW+x1)*3;
+    sr=mix(mix(texture[p],texture[q],dx),mix(texture[r],texture[s],dx),dy);
+    sg=mix(mix(texture[p+1],texture[q+1],dx),mix(texture[r+1],texture[s+1],dx),dy);
+    sb=mix(mix(texture[p+2],texture[q+2],dx),mix(texture[r+2],texture[s+2],dx),dy);
+  }
+  // A fixed 12,432-cell physical-pixel grid, as in the author's Python engine.
+  const ax=new Float32Array(N),ay=new Float32Array(N),nx=new Float32Array(N),ny=new Float32Array(N),nz=new Float32Array(N);
+  const tiltX=new Float32Array(N),tiltY=new Float32Array(N),arch=new Float32Array(N),grain=new Float32Array(N);
+  const skinN=new Float32Array(N),lashU=new Float32Array(N),lashL=new Float32Array(N),pull=new Float32Array(N),vignette=new Float32Array(N);
+  const aspect=W/H,eyeScale=.91,R=1.18;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) {
+    const i=r*COLS+c,x=(c/(COLS-1)*2-1)*aspect/eyeScale,y=(r/(ROWS-1)*2-1)/eyeScale;
+    ax[i]=x;ay[i]=y;nx[i]=x/R;ny[i]=y/R;nz[i]=Math.sqrt(Math.max(0,R*R-x*x-y*y))/R;
+    const tx=x*.97+y*.20,ty=-x*.20+y*.97;
+    tiltX[i]=tx;tiltY[i]=ty;arch[i]=Math.max(0,1-(tx/1.46)**2)**.70;
+    grain[i]=(hash(c+31,r+666)-.5)*.12;skinN[i]=hn(x*7,y*8,2.4);
+    lashU[i]=Math.sin(tx*24+Math.sin(ty*15)*2.1)+.6*Math.cos(tx*43-ty*10);
+    lashL[i]=Math.sin(tx*20-Math.cos(ty*13)*1.8)+.55*Math.cos(tx*39+ty*9);
+    pull[i]=smooth(1.68,.95,Math.abs(tx))*smooth(1.55,.35,Math.abs(ty));
+    vignette[i]=1-.35*smooth(.80,1.40,Math.hypot(x/aspect,y));
+  }
+  const ramp=" .,:;!/|\\~+-=?*#%@MW&8$",STEPS=32,PAL=STEPS*3+4;
+  const atlas=document.createElement("canvas"),ac=atlas.getContext("2d");
+  atlas.width=ramp.length*CW*SCALE;atlas.height=PAL*CH*SCALE;
+  ac.scale(SCALE,SCALE);ac.font='bold 9px Consolas,"Courier New",monospace';ac.textBaseline="top";
+  for(let p=0;p<PAL;p++) {
+    let rr,gg,bb,k;
+    if(p<STEPS) {k=.02+.98*p/(STEPS-1);rr=k*.97;gg=k*.94;bb=k*.94;}
+    else if(p<STEPS*2) {k=.02+.98*(p-STEPS)/(STEPS-1);rr=k;gg=k*.095;bb=k*.18;}
+    else if(p<STEPS*3) {k=(p-STEPS*2)/(STEPS-1);rr=.95;gg=.13+.81*k;bb=.20+.74*k;}
+    else {k=(p-STEPS*3)/3;rr=.03;gg=.30+.60*k;bb=.31+.61*k;}
+    ac.fillStyle=`rgb(${rr*255|0},${gg*255|0},${bb*255|0})`;
+    for(let j=1;j<ramp.length;j++)ac.fillText(ramp[j],j*CW,p*CH+.1);
+  }
+  canvas.width=W*SCALE;canvas.height=H*SCALE;ctx.scale(SCALE,SCALE);ctx.imageSmoothingEnabled=false;
+  let t=0,prev=0,yaw=0,pitch=0,vyaw=0,vpitch=0,pupil=1,blink=0,lid=.72,threat=0;
+  let paused=reduced.matches,demo=false,glitch=!reduced.matches,depth=true;
+  let targetX=0,targetY=0,pupilBias=0,manualBlink=-100,manualGlitch=-100,clickPulse=0,nextBlink=4.8;
+  let renderCount=0,lastRenderMs=0,lastPointer=performance.now(),artRect=canvas.getBoundingClientRect();
+  const rowShift=new Int16Array(ROWS);
+  function glyph(c,r,ch,pal,dx=0) {
+    ctx.drawImage(atlas,ch*CW*SCALE,pal*CH*SCALE,CW*SCALE,CH*SCALE,c*CW+dx,r*CH,CW,CH);
+  }
+  function advance(dt) {
+    const mx=demo?.72*Math.sin(t*.75)+.15*Math.sin(t*2.17):targetX;
+    const my=demo?.65*Math.sin(t*.53+.6):targetY;
+    // Integrate the author's damped spring in small steps after slow browser frames.
+    const steps=Math.max(1,Math.ceil(dt/.016)),h=dt/steps;
+    for(let j=0;j<steps;j++) {
+      const sx=reduced.matches?0:.007*Math.sin(t*7.3)+.004*Math.cos(t*17.1);
+      const sy=reduced.matches?0:.005*Math.cos(t*6.1)+.003*Math.sin(t*14.9);
+      const dy=clamp(mx*.56+sx,-.62,.62),dp=clamp(my*.44+sy,-.46,.46);
+      vyaw+=((dy-yaw)*78-vyaw*14.5)*h;vpitch+=((dp-pitch)*78-vpitch*14.5)*h;
+      yaw+=vyaw*h;pitch+=vpitch*h;
+    }
+    if(t>nextBlink) {manualBlink=t;nextBlink=t+4.8+hash(Math.floor(t))*3.3;}
+    const age=t-manualBlink;blink=age>=0&&age<.28?Math.sin(age/.28*Math.PI)**1.5:0;
+    clickPulse=Math.max(0,clickPulse-dt*2.2);
+    const proximity=clamp(1-Math.hypot(mx,my)/.85);
+    threat=clamp(proximity*.85+clickPulse*.9,0,1.2);
+    const desPupil=clamp(1.12-.46*proximity-.25*clickPulse+pupilBias,.48,1.6);
+    pupil+= (desPupil-pupil)*Math.min(1,dt*11);
+    lid=clamp((.72-.14*clickPulse-.06*proximity)*(1-blink),0,.88);
+  }
+  function render() {
+    const started=performance.now(),cy=Math.cos(-yaw),sy=Math.sin(-yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+    const pupilR=.135*pupil,outer=.34,invPupil=(1/Math.max(.48,pupil)-1)*.52;
+    const beat=(t+1.2)%6.9;
+    const pulse=glitch?Math.max(beat<.13?.36:0,Math.max(0,1-(t-manualGlitch)/.5)):0;
+    const lidShift=pitch*.32,openFactor=Math.min(1,lid/.30),corner=lidShift*.22;
+    rowShift.fill(0);
+    if(pulse>.05)for(let k=0;k<6+pulse*16;k++) {
+      const row=2+Math.floor(hash(k+31,Math.floor(t*48))*(ROWS-4));
+      rowShift[row]=Math.round((hash(k+73,Math.floor(t*43))-.5)*32*pulse);
+    }
+    ctx.fillStyle="#030304";ctx.fillRect(0,0,W,H);
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) {
+      const sc=(c-rowShift[r]+COLS)%COLS,i=r*COLS+sc,x=ax[i],y=ay[i],tx=tiltX[i],ty=tiltY[i],a=arch[i],absx=Math.abs(tx);
+      const mid=lidShift*.38*a*openFactor,upper=corner+mid-lid*.92*a,lower=corner+mid+lid*.80*a;
+      const inside=lid>.008&&ty>upper&&ty<lower&&absx<1.46;
+      let er=.02,eg=.01,eb=.015;
+      if(inside) {
+        // Inverse normal rotation, followed by perspective UV, from the original engine.
+        const xn=nx[i],yn=ny[i],zn=nz[i],x1=xn*cy+zn*sy,z1=-xn*sy+zn*cy;
+        const y2=yn*cp-z1*sp,z2=yn*sp+z1*cp,proj=.54/Math.max(.35,z2+.5);
+        const u=.5+x1*proj,v=.5+y2*proj,du=u-.5,dv=v-.5,rad=Math.hypot(du,dv),ang=Math.atan2(dv,du);
+        const dotL=clamp(-.36*xn-.40*yn+.84*zn),lighting=depth?.24+.76*dotL:1;
+        if(rad>=outer) {
+          const veins=Math.abs(Math.sin(ang*14+Math.sin(rad*22)*2.2))**9*smooth(outer,outer+.20,rad);
+          const splatter=hn(u*22,v*22,3.1),scratch=Math.abs(Math.sin(v*95+Math.cos(u*12)))>.96&&splatter>.62;
+          if(splatter>.87||scratch) {er=eg=eb=.02;}
+          else {
+            const shade=clamp(.95-(rad-outer)*1.15-.18*(1-zn),.22,1)*lighting;
+            er=clamp(shade+veins*.40);eg=clamp(shade*(1-veins*.88));eb=clamp(shade*(1-veins*.90));
+          }
+        } else if(rad<pupilR) {er=eg=eb=.007;}
+        else {
+          const radW=rad*(1+smooth(outer,.06,rad)*invPupil);
+          sample(.5+Math.cos(ang)*radW,.5+Math.sin(ang)*radW);
+          const refLum=.30*sr+.59*sg+.11*sb;
+          const shards=Math.abs(Math.sin(ang*7+.35))**10*.85+Math.abs(Math.cos(ang*13-.8))**14*.70+
+            Math.abs(Math.sin(ang*23+rad*18))**6*.45;
+          const rim=Math.exp(-((rad-(outer-.055))**2)/.0022)*(.45+.85*hn(ang*4.5,rad*20,1.7));
+          const white=clamp((refLum>.42?.88:0)+shards*.72+rim*.78);
+          const fibers=.42+.58*Math.abs(Math.sin(ang*28+Math.sin(rad*25)*1.6));
+          const crimson=clamp((.52+.55*sr+.38*fibers)*(1+.45*threat));
+          er=clamp(Math.max(crimson*.95,white));eg=clamp(white*.95+crimson*.12);eb=clamp(white*.96+crimson*.14);
+          const limbal=rad>=outer-.032&&rad<outer+.014;
+          if(limbal) {er*=.22;eg*=.06;eb*=.06;}
+          if(depth) {
+            // Recessed iris and pupil rim: a sloping inner annulus catches light opposite the lid.
+            const annulus=smooth(pupilR,pupilR+.025,rad);
+            const innerShadow=.31+.69*annulus;
+            const slope=.78+.22*clamp(.5-.5*Math.cos(ang+.65));
+            const irisLight=(.43+.57*dotL)*innerShadow*slope;
+            er*=irisLight;eg*=irisLight;eb*=irisLight;
+            // A narrow copper-red iris collarette provides depth without a flat vector outline.
+            const ring=Math.exp(-((rad-pupilR-.024)**2)/.00010)*(.5+.5*Math.sin(ang*19+rad*43));
+            er=clamp(er+.11*ring);eg=clamp(eg+.02*ring);eb=clamp(eb+.025*ring);
+          }
+        }
+        // Wet cornea catchlights move less than the iris: actual cornea/iris parallax.
+        const dx1=x+.18-yaw*.45,dy1=y+.16-pitch*.45,dx2=x-.24-yaw*.35,dy2=y-.12-pitch*.35;
+        const spec1=Math.exp(-(dx1*dx1+dy1*dy1)/.0036),spec2=.85*Math.exp(-(dx2*dx2+dy2*dy2)/.0018);
+        let glint=clamp(spec1+spec2);
+        if(depth&&rad<outer+.025) {
+          const corneaR=rad/(outer+.025),edge=Math.exp(-((corneaR-.91)**2)/.0018);
+          const crescent=edge*clamp(.32+.52*Math.sin(ang-.45))*clamp(.15+.55*zn);
+          glint=clamp(glint+crescent*.35);
+          // Broad, very faint sheen stays behind the crisp glyph catchlights.
+          const sheen=Math.exp(-((x+.19-yaw*.15)**2/.035+(y+.18-pitch*.15)**2/.014))*.07;
+          er+=sheen;eg+=sheen;eb+=sheen;
+        }
+        er=clamp(er+glint*.98);eg=clamp(eg+glint*.98);eb=clamp(eb+glint*.98);
+        const shadow=smooth(0,depth?.19:.14,ty-upper)*smooth(0,.06,lower-ty);
+        er*=.28+.72*shadow;eg*=.16+.84*shadow;eb*=.16+.84*shadow;
+      } else {
+        const pullSign=Math.tanh((ty-(upper+lower)*.5)*8),skinShift=(.72-lid)*.22*pullSign*pull[i];
+        sample(.5+x*.34+(depth?yaw*.012:0),.5+y*.45+skinShift+(depth?pitch*.008:0));
+        const skinLum=clamp(.35*sr+.50*sg+.35*skinN[i])*vignette[i];
+        if(skinLum>.62) {er=.92;eg=.88;eb=.90;}
+        else if(skinLum>.22) {er=clamp(skinLum*1.15*(1+.25*threat),.30,.85);eg=skinLum*.16;eb=skinLum*.18;}
+        else {er=.03;eg=.02;eb=.02;}
+        const lashTop=ty<=upper+.05&&ty>upper-.40&&absx<1.42&&lashU[i]>.28+(upper-ty)*1.9;
+        const lashBottom=ty>=lower-.04&&ty<lower+.32&&absx<1.40&&lashL[i]>.38+(ty-lower)*2.2;
+        const rim=Math.abs(ty-upper)<.048||Math.abs(ty-lower)<.036;
+        if((lashTop||lashBottom||rim)&&absx<1.46) {er=.02;eg=.01;eb=.01;}
+      }
+      if(pulse>.05&&rowShift[r]&&r%3===0)er=clamp(er+.4*pulse);
+      const peak=Math.max(er,eg,eb),density=clamp(peak+grain[i]*.6);
+      if(density<=.10)continue;
+      const ch=clamp(Math.floor(density*(ramp.length-1)),0,ramp.length-1);if(!ch)continue;
+      let pal;
+      if(eg>er*.60&&eb>er*.60)pal=clamp(Math.round(peak*(STEPS-1)),0,STEPS-1);
+      else if(eg>er*.20)pal=STEPS*2+clamp(Math.round((eg/Math.max(.001,er)-.13)/.81*(STEPS-1)),0,STEPS-1);
+      else pal=STEPS+clamp(Math.round(er*(STEPS-1)),0,STEPS-1);
+      if(pulse>.16&&peak>.45&&hash(c+Math.floor(t*11),r)>.82) {
+        glyph(c,r,ch,STEPS+25,CW*pulse*1.6);pal=STEPS*3+2;
+      }
+      glyph(c,r,ch,pal);
+    }
+    renderCount++;lastRenderMs=performance.now()-started;
+  }
+  function updateRect(){artRect=canvas.getBoundingClientRect();}
+  addEventListener("resize",updateRect);document.addEventListener("fullscreenchange",updateRect);
+  function reveal(){lastPointer=performance.now();controls.dataset.hidden="false";}
+  function updateButtons() {
+    $("pause").textContent=paused?"Tiếp tục":"Tạm dừng";$("pause").setAttribute("aria-pressed",String(paused));
+    $("demo").setAttribute("aria-pressed",String(demo));
+    $("glitch").textContent=glitch?"Glitch: bật":"Glitch: tắt";$("glitch").setAttribute("aria-pressed",String(glitch));
+    $("depth").textContent=depth?"3D: sâu":"3D: gốc";$("depth").setAttribute("aria-pressed",String(depth));
+    $("helpButton").setAttribute("aria-expanded",String(!help.hidden));
+  }
+  function action(name) {
+    reveal();
+    if(name==="pause") {paused=!paused;prev=0;}
+    if(name==="demo")demo=!demo;
+    if(name==="depth")depth=!depth;
+    if(name==="glitch"){glitch=!glitch;manualGlitch=t;}
+    if(name==="blink"){manualBlink=t;clickPulse=1;manualGlitch=t;if(paused){blink=.90;lid=.07;}}
+    if(name==="help")help.hidden=!help.hidden;
+    if(name==="reset") {
+      targetX=targetY=pupilBias=0;demo=false;glitch=!reduced.matches;depth=true;manualGlitch=manualBlink=-100;
+      blink=0;lid=.72;pupil=1;yaw=pitch=vyaw=vpitch=clickPulse=0;nextBlink=t+4.8;
+    }
+    if(name==="full") {
+      const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
+      if(p)p.catch(()=>{$("message").textContent="Trình duyệt không cho mở toàn màn hình. Có thể dùng F11.";});
+      else $("message").textContent="Có thể dùng F11 để mở toàn màn hình.";
+    }
+    if(name==="png")canvas.toBlob(blob=>{
+      if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="crimson-eye.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    },"image/png");
+    if(paused||name==="depth")render();
+    updateButtons();
+  }
+  ["pause","demo","glitch","depth","full"].forEach(id=>$(id).addEventListener("click",()=>action(id)));
+  $("helpButton").addEventListener("click",()=>action("help"));
+  function aim(e) {
+    targetX=clamp((e.clientX-artRect.left)/artRect.width*2-1,-1,1);
+    targetY=clamp((e.clientY-artRect.top)/artRect.height*2-1,-1,1);
+  }
+  addEventListener("pointermove",e=>{
+    reveal();if(e.target.closest("button,#help"))return;
+    if(e.clientX<artRect.left||e.clientX>artRect.right||e.clientY<artRect.top||e.clientY>artRect.bottom)return;
+    aim(e);if(demo){demo=false;updateButtons();}
+  },{passive:true});
+  canvas.addEventListener("pointerleave",()=>{if(!paused&&!reduced.matches){demo=true;updateButtons();}});
+  canvas.addEventListener("pointerdown",e=>{aim(e);demo=false;action("blink");});
+  addEventListener("keydown",e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.target.tagName==="BUTTON"&&(e.code==="Space"||e.key==="Enter"))return;
+    const actions={Space:"pause",KeyD:"demo",KeyG:"glitch",KeyB:"blink",KeyH:"help",KeyF:"full",KeyP:"png",KeyR:"reset",Digit3:"depth",Numpad3:"depth"};
+    if(actions[e.code]){e.preventDefault();action(actions[e.code]);}
+    if(e.code.startsWith("Arrow")) {
+      e.preventDefault();demo=false;reveal();
+      if(e.code==="ArrowLeft")targetX=clamp(targetX-.2,-1,1);if(e.code==="ArrowRight")targetX=clamp(targetX+.2,-1,1);
+      if(e.code==="ArrowUp")targetY=clamp(targetY-.2,-1,1);if(e.code==="ArrowDown")targetY=clamp(targetY+.2,-1,1);
+      if(paused){yaw=targetX*.56;pitch=targetY*.44;vyaw=vpitch=0;render();}updateButtons();
+    }
+    if(e.key==="+"||e.key==="="||e.key==="-"||e.key==="_") {
+      e.preventDefault();const step=e.key==="+"||e.key==="="?.07:-.07;
+      const before=pupilBias;pupilBias=clamp(pupilBias+step,-.40,.40);
+      if(paused){pupil=clamp(pupil+pupilBias-before,.48,1.6);render();}reveal();
+    }
+    if(e.key==="Escape"){help.hidden=true;updateButtons();}
+  });
+  document.addEventListener("visibilitychange",()=>{prev=0;});
+  reduced.addEventListener("change",()=>{if(reduced.matches){paused=true;glitch=false;demo=false;updateButtons();}});
+  function loop(now) {
+    const dt=prev?Math.min((now-prev)/1000,.05):1/60;prev=now;
+    if(!paused&&!document.hidden){t+=dt;advance(dt);render();}
+    if(now-lastPointer>3400&&help.hidden&&!controls.contains(document.activeElement))controls.dataset.hidden="true";
+    requestAnimationFrame(loop);
+  }
+  updateButtons();render();requestAnimationFrame(loop);
+  window.crimsonEye={
+    getState:()=>({columns:COLS,rows:ROWS,glyphs:N,time:t,yaw,pitch,pupil,blink,paused,demo,glitch,depth,renderCount,lastRenderMs}),
+    selfCheck:()=>{
+      if(N!==12432||!Number.isFinite(lastRenderMs)||renderCount<1||texture.length!==512*512*3)throw Error("Renderer self-check failed");
+      return {ok:true,glyphs:N,externalAssets:0,source:"Deathmetal-1/crimson-ascii-eye",depth};
+    }
+  };
+})();
+</script>
+</html>

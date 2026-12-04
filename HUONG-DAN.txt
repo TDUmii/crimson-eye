@@ -1,0 +1,66 @@
+CRIMSON EYE - WEB + CMD
+
+HAI BẢN ALL-IN-ONE
+- crimson-eye.html: nhấp đúp để mở trong Chrome/Edge. Không cần cài đặt.
+- Crimson-Eye-CMD.cmd: nhấp đúp để vẽ mắt trực tiếp trong cửa sổ lệnh Windows.
+  Hoặc mở CMD trong thư mục này và gõ: Crimson-Eye-CMD.cmd
+
+Cả hai bản chạy offline, không cần tải texture, npm hay Python.
+Bản CMD dùng PowerShell 5.1 và bộ biên dịch C#/.NET có sẵn của Windows.
+Lần mở CMD đầu tiên cần vài giây để biên dịch renderer nhúng trong file.
+Không cần quyền Administrator và không thay đổi ExecutionPolicy.
+
+HÌNH ẢNH
+Mắt ASCII đen - crimson - trắng: nhãn cầu xoay trong không gian 3D, UV
+phối cảnh, đồng tử co giãn, texture iris, bóng mí mắt, phản sáng giác mạc,
+nhiễu xerox và glitch theo đợt. Bản nâng cấp tăng chiều sâu ánh sáng,
+limbal ring và parallax phản sáng theo yêu cầu "3D hơn".
+
+Nguồn thuật toán / texture: Crimson ASCII Eye của larp.archive.
+https://github.com/Deathmetal-1/crimson-ascii-eye
+MIT License, Copyright (c) 2026 larp.archive. Xem LICENSE.txt.
+Commit tham chiếu: 6e510dea972f8f6d083e1481f924acd758e8d799.
+
+Video tham chiếu:
+https://www.tiktok.com/@vsedcvntt/video/7714832863870373127
+Video quay cửa sổ Python Eye - Crimson trên VS Code. Bản này tập trung
+vào hiệu ứng mắt; không sao chép giao diện VS Code phía sau.
+Code public có thể là phiên bản sau bản quay. Bản nâng cấp 3D cũng chủ
+động thay đổi ánh sáng, nên không cam kết mọi pixel trùng với từng frame.
+
+BẢN WEB
+Di chuyển chuột / chạm vào tranh để đổi hướng nhìn. Nhấn Trợ giúp để xem
+phím tắt ngay trong ứng dụng. Nút điều khiển tự ẩn sau vài giây.
+Trình duyệt chỉ theo dõi chuột trong trang, không lấy vị trí ngoài cửa sổ.
+Nếu máy bật giảm chuyển động, bấm Tiếp tục để bắt đầu.
+Dùng F hoặc nút Toàn màn hình để xem lớn; P để lưu ảnh PNG.
+Phím 3 hoặc nút 3D: sâu đổi giữa ánh sáng gốc và chiều sâu tăng cường.
+Space: tạm dừng. B: chớp mắt. D: demo. G: glitch. +/-: cỡ đồng tử.
+Phím mũi tên đổi hướng nhìn bằng bàn phím. R đặt lại, H mở trợ giúp.
+
+BẢN CMD
+Mở rộng cửa sổ để xem nhiều ký tự hơn. Mắt được vẽ ngay trong terminal
+bằng ký tự màu ANSI. Tắt bằng Q hoặc Esc để trả lại cửa sổ bình thường.
+Bản CMD theo dõi vị trí chuột trên desktop Windows.
+Chi tiết phím điều khiển được hiện ở dòng dưới của terminal.
+B/Space: chớp mắt. G: glitch. D: demo. +/-: đồng tử. P: tạm dừng.
+Nếu CMD cũ không hiện màu, dùng Command Prompt trên Windows 10/11 hoặc
+tab Command Prompt trong Windows Terminal.
+
+KIỂM THỬ ĐÃ CHẠY
+Web: 31 kiểm tra trên Chromium, gồm mở file trực tiếp khi tắt mạng,
+0 request HTTP ngoài, không lỗi JavaScript, hướng nhìn, chớp mắt,
+đồng tử, tạm dừng, demo, PNG, fullscreen, chế độ 3D, ARIA, cảm ứng mô
+phỏng, màn hình 375px / landscape và giảm chuyển động.
+45 mẫu render sau warm-up: median 9,7 ms, p95 12,7 ms trên máy kiểm tra.
+Đây là số đo thời gian render, không phải cam kết FPS cho mọi máy.
+CMD: --self-test kiểm tra hình, xoay 3D, đồng tử, mí và spring; chạy
+--frames 3 trong PTY trả exit 0; chạy liên tục rồi gửi Q cũng thoát
+exit 0, có chuỗi phục hồi console. Chưa thử chuột vật lý trên một
+cửa sổ CMD riêng hoặc cảm ứng trên điện thoại thật.
+
+FILE CẦN GIỮ
+Chỉ cần crimson-eye.html cho Web; chỉ cần Crimson-Eye-CMD.cmd cho CMD.
+Nên giữ LICENSE.txt và tài liệu này khi chia sẻ lại gói code.
+Các file reference / original-source / preview / verify là tài liệu
+phát triển và đối chiếu, không cần để chạy hai bản.

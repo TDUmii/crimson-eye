@@ -1,0 +1,16 @@
+{
+  "repository": "https://github.com/Deathmetal-1/crimson-ascii-eye",
+  "commit": "6e510dea972f8f6d083e1481f924acd758e8d799",
+  "retrieved_date": "2026-12-04",
+  "license": "MIT",
+  "copyright": "2026 larp.archive",
+  "original_files": {
+    "crimson_eye.py": "10f3d3faea234e988b1072386f1b712cd574f05f2f93284fd3c53acd647e7d8c",
+    "index.html": "737bd92a358e344b588af430e1c3e414cea4890f1970b95a0481623af9082361",
+    "LICENSE": "2b3adb828fd7da0ee0bd5701f96d37ab3b12de0726a4ff05985d640b43c67232",
+    "preview.jpg": "ccfabb4dc07a0f97446541ed6b0322e07742b66ac255cf6dc2cd50b3306de2ea",
+    "project.json": "8672ea3be7885aa55bd0dd38e823706be9ff9fa6f7e22bad5e2de1258ae3c1e3",
+    "README.md": "5b23c7c476ea53329c908cd5232902aac0c1c5c4a870e2b80a84da9c7464976a",
+    "requirements.txt": "a502fd2355d68272213e7d8ed37fd5c67fcb4103cdcd64213dfdeeb74ad2d6fb"
+  }
+}

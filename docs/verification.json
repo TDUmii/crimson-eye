@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-04",
+  "source": {
+    "repository": "https://github.com/Deathmetal-1/crimson-ascii-eye",
+    "commit": "6e510dea972f8f6d083e1481f924acd758e8d799",
+    "license": "MIT",
+    "basis": "Author procedural texture, sphere projection, iris layers, eyelids and gaze physics; enhanced 3D lighting added",
+    "frame_exact_parity_claimed": false
+  },
+  "web": {
+    "artifact": "crimson-eye.html",
+    "browser": "Chromium via Playwright CLI",
+    "passed": 31,
+    "failed": 0,
+    "offline_file_protocol": true,
+    "external_http_requests": 0,
+    "javascript_errors": [],
+    "glyph_grid": [168, 74],
+    "render_warm_samples": 45,
+    "render_median_ms": 9.7,
+    "render_p95_ms": 12.7,
+    "tracks_cursor_outside_browser": false,
+    "physical_phone_tested": false,
+    "base_checks": [
+      "168 x 74 = 12432 glyphs", "Renderer self-check", "White and crimson ink",
+      "Gaze right and up", "Gaze left and down", "Keyboard demo",
+      "Pointer cancels demo and updates button", "Pause freezes time",
+      "Pupil increases while paused", "Help opens", "Escape closes help",
+      "Glitch disabled", "Manual blink closes lid", "Manual blink reopens lid",
+      "Fullscreen from user action", "PNG download", "375px no horizontal overflow",
+      "Simulated touch gaze", "Landscape no horizontal overflow",
+      "Whole artwork fits landscape", "Reduced motion starts still without glitch",
+      "Direct file offline with no external HTTP", "No JavaScript errors"
+    ],
+    "depth_checks": [
+      "Depth starts enabled", "3 switches depth off and updates ARIA",
+      "Depth changes canvas pixel checksum", "3 restores depth and ARIA",
+      "Paused pupil plus/minus reversible", "Pointer exit demo and ARIA",
+      "Pointer return cancels demo and ARIA", "Pointer exit respects reduced motion"
+    ]
+  },
+  "cmd": {
+    "artifact": "Crimson-Eye-CMD.cmd",
+    "runtime": "Windows PowerShell 5.1 + embedded C#/.NET",
+    "self_test_passed": true,
+    "self_test_grid": [168, 56],
+    "visible_glyphs": 6755,
+    "white_cells": 2415,
+    "crimson_cells": 4187,
+    "rotation_changed_cells": 3466,
+    "pupil_changed_cells": 1255,
+    "blink_changed_cells": 4199,
+    "bounded_pty_frames": 3,
+    "bounded_pty_exit_code": 0,
+    "continuous_pty_quit_key": "q",
+    "continuous_pty_quit_exit_code": 0,
+    "console_restore_sequences_observed": true,
+    "standalone_console_physical_mouse_tested": false,
+    "tracks_global_cursor": true,
+    "network_required": false,
+    "installation_required": false,
+    "execution_policy_changed": false
+  }
+}
