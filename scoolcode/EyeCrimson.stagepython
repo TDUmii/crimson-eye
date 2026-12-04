@@ -2,6 +2,8 @@ stage:
   # Crimson Eye controller. Algorithm credit: larp.archive, MIT; see LICENSE.
   eyeYaw = 0.0
   eyePitch = 0.0
+  eyeVYaw = 0.0
+  eyeVPitch = 0.0
   eyePupil = 1.0
   eyeOpen = 0.72
   eyeBlink = 0.0
@@ -55,6 +57,8 @@ stage:
       if eyeResetQueued:
         eyeYaw = 0.0
         eyePitch = 0.0
+        eyeVYaw = 0.0
+        eyeVPitch = 0.0
         eyePupil = 1.0
         eyePupilBias = 0.0
         eyeBlink = 0.0
@@ -64,7 +68,7 @@ stage:
         eyeGlitchAt = -10.0
         eyePaused = False
         eyeDemo = False
-        eyeKeyboard = False
+        eyeKeyboard = True
         eyeKeyX = 0.0
         eyeKeyY = 0.0
         eyeGlitch = True
@@ -90,31 +94,16 @@ stage:
         ceMouseX = eyeKeyX
         ceMouseY = eyeKeyY
       if Pointer.isDown and not eyeMouseHeld:
-        if Pointer.y >= -174 and Pointer.y <= -142 and Pointer.x >= 175 and Pointer.x <= 225:
-          eyePupilBias -= 0.07
-          if eyePupilBias < -0.4:
-            eyePupilBias = -0.4
-          eyePupil -= 0.07
-          if eyePupil < 0.48:
-            eyePupil = 0.48
-        else:
-          if Pointer.y >= -174 and Pointer.y <= -142 and Pointer.x >= 235 and Pointer.x <= 285:
-            eyePupilBias += 0.07
-            if eyePupilBias > 0.4:
-              eyePupilBias = 0.4
-            eyePupil += 0.07
-            if eyePupil > 1.6:
-              eyePupil = 1.6
-          else:
-            eyeBlinkAt = eyeTime
-            eyeGlitchAt = eyeTime
-            if eyePaused:
-              if eyeBlink >= 0.5:
-                eyeBlink = 0.0
-              else:
-                eyeBlink = 1.0
-              eyeOpen = 0.72 * (1.0 - eyeBlink)
-        eyeDirty = True
+        if Pointer.y < -174 or Pointer.y > -142 or Pointer.x < 175 or Pointer.x > 285 or (Pointer.x > 225 and Pointer.x < 235):
+          eyeBlinkAt = eyeTime
+          eyeGlitchAt = eyeTime
+          if eyePaused:
+            if eyeBlink >= 0.5:
+              eyeBlink = 0.0
+            else:
+              eyeBlink = 1.0
+            eyeOpen = 0.72 * (1.0 - eyeBlink)
+          eyeDirty = True
       eyeMouseHeld = Pointer.isDown
       if not eyePaused:
         eyeTime += ceElapsed
@@ -124,8 +113,16 @@ stage:
         ceFollow = ceDt * 9.0
         if ceFollow > 0.8:
           ceFollow = 0.8
-        eyeYaw += (ceMouseX * 0.45 - eyeYaw) * ceFollow
-        eyePitch += (ceMouseY * 0.30 - eyePitch) * ceFollow
+        ceOmega = 12.0
+        ceDecay = Math.exp(-ceOmega * ceDt)
+        ceOffset = eyeYaw - ceMouseX * 0.45
+        ceTemp = (eyeVYaw + ceOmega * ceOffset) * ceDt
+        eyeYaw = ceMouseX * 0.45 + (ceOffset + ceTemp) * ceDecay
+        eyeVYaw = (eyeVYaw - ceOmega * ceTemp) * ceDecay
+        ceOffset = eyePitch - ceMouseY * 0.30
+        ceTemp = (eyeVPitch + ceOmega * ceOffset) * ceDt
+        eyePitch = ceMouseY * 0.30 + (ceOffset + ceTemp) * ceDecay
+        eyeVPitch = (eyeVPitch - ceOmega * ceTemp) * ceDecay
         ceNear = 1.0 - (ceMouseX * ceMouseX + ceMouseY * ceMouseY) / 0.7225
         if ceNear < 0.0:
           ceNear = 0.0
@@ -165,7 +162,7 @@ stage:
         Glyph.drawFrame()
         eyeFrames += 1
       if not eyeInitFailed:
-        eyeStatus = "ASCII 3D | Lớp " + str(Glyph.mReady) + "/172 | Thế hệ " + str(Glyph.mGeneration) + " | Dừng " + str(eyePaused) + " | Demo " + str(eyeDemo)
+        eyeStatus = "ASCII 3D | Lớp " + str(Glyph.mReady) + "/172 | Thế hệ " + str(Glyph.mGeneration) + " | Dừng " + str(eyePaused) + " | Demo " + str(eyeDemo) + " | P " + str(round(eyePupil, 2))
       wait(0.025)
   when keyPressed("space"):
     eyePaused = not eyePaused
@@ -204,6 +201,8 @@ stage:
     if eyeKeyX < -1.0:
       eyeKeyX = -1.0
     if eyePaused:
+      eyeVYaw = 0.0
+      eyeVPitch = 0.0
       eyeYaw = eyeKeyX * 0.45
       eyePitch = eyeKeyY * 0.30
     eyeDirty = True
@@ -217,6 +216,8 @@ stage:
     if eyeKeyX > 1.0:
       eyeKeyX = 1.0
     if eyePaused:
+      eyeVYaw = 0.0
+      eyeVPitch = 0.0
       eyeYaw = eyeKeyX * 0.45
       eyePitch = eyeKeyY * 0.30
     eyeDirty = True
@@ -230,6 +231,8 @@ stage:
     if eyeKeyY < -1.0:
       eyeKeyY = -1.0
     if eyePaused:
+      eyeVYaw = 0.0
+      eyeVPitch = 0.0
       eyeYaw = eyeKeyX * 0.45
       eyePitch = eyeKeyY * 0.30
     eyeDirty = True
@@ -243,6 +246,8 @@ stage:
     if eyeKeyY > 1.0:
       eyeKeyY = 1.0
     if eyePaused:
+      eyeVYaw = 0.0
+      eyeVPitch = 0.0
       eyeYaw = eyeKeyX * 0.45
       eyePitch = eyeKeyY * 0.30
     eyeDirty = True
@@ -446,6 +451,24 @@ stage:
           mLastGeneration = Glyph.mGeneration
           updateRetained()
         wait(0.025)
+    when clicked:
+      if mRole == 170:
+        stage.eyePupilBias += 0.07
+        if stage.eyePupilBias > 0.4:
+          stage.eyePupilBias = 0.4
+        stage.eyePupil += 0.07
+        if stage.eyePupil > 1.6:
+          stage.eyePupil = 1.6
+        stage.eyeDirty = True
+      else:
+        if mRole == 171:
+          stage.eyePupilBias -= 0.07
+          if stage.eyePupilBias < -0.4:
+            stage.eyePupilBias = -0.4
+          stage.eyePupil -= 0.07
+          if stage.eyePupil < 0.48:
+            stage.eyePupil = 0.48
+          stage.eyeDirty = True
     def updateRetained():
       mVisible = True
       mTargetTint = "#ffffff"

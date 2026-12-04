@@ -8,7 +8,7 @@ Hình học là bản xấp xỉ theo khả năng Scoolcode. Costume giữ tỉ 
 
 ## Tệp và cách dùng
 
-- [EyeCrimson.stagepython](EyeCrimson.stagepython): nguồn native đã đối chiếu với mã được lưu và tải lại trong IDE.
+- [EyeCrimson.stagepython](EyeCrimson.stagepython): nguồn native 617 dòng đã đối chiếu với mã được lưu và mở lại trong tab IDE mới.
 - [materials](materials): 22 PNG cần tải vào thư viện tài nguyên của Scoolcode, giữ nguyên tên file.
 - [MIT License](../LICENSE): giấy phép và credit thuật toán gốc của `larp.archive`.
 
@@ -40,24 +40,27 @@ Chọn vùng chơi để nhận bàn phím.
 | `D` | Bật / tắt chuyển động demo |
 | `G` | Bật / tắt glitch |
 | `3` | Bật / tắt ánh sáng tạo chiều sâu |
-| `R` | Đặt lại trạng thái |
+| `R` | Đặt lại trạng thái và đưa hướng nhìn về giữa |
 | `H` | Hiện / ẩn dòng trợ giúp |
-| Nút `-` và `+` ở góc dưới phải | Giảm / tăng đồng tử, còn cần kiểm tra thao tác trực tiếp |
+| Nút `-` và `+` ở góc dưới phải | Giảm / tăng đồng tử bằng sự kiện bấm của clone |
 
-Phím `+`, `=` và `-` có handler trong nguồn nhưng chưa hoạt động qua đầu vào bàn phím được kiểm thử trên nền tảng. Dùng các nút trên vùng chơi khi tiếp tục kiểm tra chức năng đồng tử.
+Phím `+`, `=` và `-` có handler trong nguồn nhưng chưa hoạt động qua đầu vào bàn phím được kiểm thử trên nền tảng. Dùng các nút trên vùng chơi để chỉnh đồng tử. Dòng trạng thái hiển thị `P` là kích thước đồng tử hiện tại; khi đang chạy, kích thước còn tự thay đổi theo hướng nhìn.
+
+Hướng nhìn dùng bộ lọc có vận tốc để chuyển dần đến vị trí đích. Sau `R`, mắt giữ hướng giữa cho đến khi có đầu vào chuột, phím mũi tên hoặc bật demo bằng `D`.
 
 ## Trạng thái kiểm thử ngày 04/12/2026
 
-- Đã đối chiếu nội dung nguồn với editor sau khi lưu và tải lại dự án.
+- Đã mở lại cùng dự án trong tab Scoolcode mới, quan sát **Đã lưu** và đối chiếu đúng nguồn **617 dòng** với editor.
 - Đã Play và quan sát đủ **172/172** lớp vật liệu.
 - Đã kiểm tra cơ bản hướng nhìn và các điều khiển chuột / mũi tên, `Space`, `B`, `D`, `G`, `3`, `R`, `H`.
-- Hai nút đồng tử đã hiện trong vùng chơi. Logic vùng bấm và giới hạn kích thước đã được kiểm tra offline; thao tác bấm thật trên nút trong Scoolcode chưa được xác nhận. **Nút pupil cần kiểm tra thao tác.**
+- Đã bấm trực tiếp hai nút đồng tử trong Scoolcode khi tạm dừng, mỗi lần giữ khoảng 75 ms: bấm `-` làm `P` từ **1.03** xuống **0.96**, bấm `+` đưa về **1.03**; thế hệ cập nhật tăng **11 → 12 → 13**.
+- Đã kiểm tra `R` đưa mắt và đồng tử về giữa, sau đó bật chuyển động demo.
 - Bản này vẫn đang hoàn thiện, chưa nghiệm thu đầy đủ độ giống hình ảnh, độ mượt và mọi tình huống tương tác.
 
 SHA-256 của tệp nguồn đi kèm, giữ nguyên byte của bản đã đối chiếu:
 
 ```text
-1fb3d7effc5cab1cc88d1b3c3e6b402a33d71402ef961f82aa7bd5c101a65dc9
+52b34babada60a8e1bbda47d07851e378ca91fdf43e72637d16294bbdb3f0459
 ```
 
 ## Nguồn và giấy phép

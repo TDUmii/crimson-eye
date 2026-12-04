@@ -56,7 +56,7 @@ Mở rộng cửa sổ để có nhiều ký tự hơn. Bản CMD đọc tọa �
 
 ## Scoolcode - bản native đang hoàn thiện
 
-Có thêm [mã StagePython và 22 ảnh vật liệu](scoolcode/README.md) cho dự án EyeCrimson trên Scoolcode. Bản này tính hướng nhìn, phép quay 3D, đồng tử, mí và ánh sáng bằng mã native, với hình học xấp xỉ theo khả năng nền tảng. Đã lưu, tải lại và chạy đủ 172 lớp; nút chỉnh đồng tử vẫn cần kiểm tra thao tác trực tiếp. Xem hướng dẫn để biết phạm vi đã kiểm thử và giới hạn hiện tại.
+Có thêm [mã StagePython và 22 ảnh vật liệu](scoolcode/README.md) cho dự án EyeCrimson trên Scoolcode. Bản này tính hướng nhìn, phép quay 3D, đồng tử, mí và ánh sáng bằng mã native, với hình học xấp xỉ theo khả năng nền tảng. Nguồn 617 dòng đã được lưu, mở lại và chạy đủ 172 lớp; hai nút chỉnh đồng tử đã được bấm thử thành công trong Scoolcode. Xem hướng dẫn để biết phạm vi đã kiểm thử và giới hạn hiện tại.
 
 ## Hình ảnh và nguồn
 
