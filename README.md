@@ -54,6 +54,10 @@ Mở rộng cửa sổ để có nhiều ký tự hơn. Bản CMD đọc tọa �
 
 Ảnh CMD được xuất từ cùng renderer bằng glyph Consolas, không phải ảnh chụp một cửa sổ terminal.
 
+## Scoolcode - bản native đang hoàn thiện
+
+Có thêm [mã StagePython và 22 ảnh vật liệu](scoolcode/README.md) cho dự án EyeCrimson trên Scoolcode. Bản này tính hướng nhìn, phép quay 3D, đồng tử, mí và ánh sáng bằng mã native, với hình học xấp xỉ theo khả năng nền tảng. Đã lưu, tải lại và chạy đủ 172 lớp; nút chỉnh đồng tử vẫn cần kiểm tra thao tác trực tiếp. Xem hướng dẫn để biết phạm vi đã kiểm thử và giới hạn hiện tại.
+
 ## Hình ảnh và nguồn
 
 Lưới Web 168 × 74 ký tự, nhãn cầu xoay 3D, chiếu UV phối cảnh, texture iris, đồng tử co giãn, bóng mí, lông mi, phản sáng giác mạc và nền xerox. Bản này bổ sung chiều sâu ánh sáng, tròng mắt lõm và parallax phản sáng.

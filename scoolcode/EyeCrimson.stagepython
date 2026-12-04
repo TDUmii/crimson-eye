@@ -1,0 +1,593 @@
+stage:
+  # Crimson Eye controller. Algorithm credit: larp.archive, MIT; see LICENSE.
+  eyeYaw = 0.0
+  eyePitch = 0.0
+  eyePupil = 1.0
+  eyeOpen = 0.72
+  eyeBlink = 0.0
+  eyeTime = 0.0
+  eyeGlitchAt = -10.0
+  eyeGlitch = True
+  eyeDepth = True
+  eyePaused = False
+  eyeDemo = False
+  eyeKeyboard = False
+  eyeKeyX = 0.0
+  eyeKeyY = 0.0
+  eyeDirty = True
+  eyeResetQueued = False
+  eyeInitFailed = False
+  eyeBlinkAt = -10.0
+  eyeNextBlink = 4.8
+  eyePupilBias = 0.0
+  eyeMouseHeld = False
+  eyeLastMouseX = 0.0
+  eyeLastMouseY = 0.0
+  eyeFrames = 0
+  eyeStatus = "Đang tạo 172 lớp vật liệu ASCII..."
+  eyeHint = "CHUỘT/MŨI TÊN nhìn | B chớp | SPACE dừng | D demo | G glitch | 3 3D | R reset | NÚT +/- đồng tử | H"
+  when started:
+    playerSpeed = 4
+    cloneLimit = 200
+    ceHintCard = createMonitor("", ref eyeHint)
+    ceHintCard.setPosition(-310, -154)
+    ceHintCard.fontSize = 7
+    ceStatusCard = createMonitor("", ref eyeStatus)
+    ceStatusCard.setPosition(-310, 166)
+    ceStatusCard.fontSize = 8
+    Glyph.prepare()
+    if eyeInitFailed:
+      eyePaused = True
+      eyeDirty = False
+      return
+    eyeLastMouseX = Pointer.x
+    eyeLastMouseY = Pointer.y
+    cePrevious = Timer.read()
+    while True:
+      ceNow = Timer.read()
+      ceElapsed = ceNow - cePrevious
+      ceDt = ceElapsed
+      cePrevious = ceNow
+      if ceDt < 0.001:
+        ceDt = 0.001
+      if ceDt > 0.1:
+        ceDt = 0.1
+      if eyeResetQueued:
+        eyeYaw = 0.0
+        eyePitch = 0.0
+        eyePupil = 1.0
+        eyePupilBias = 0.0
+        eyeBlink = 0.0
+        eyeOpen = 0.72
+        eyeBlinkAt = -10.0
+        eyeNextBlink = eyeTime + 4.8
+        eyeGlitchAt = -10.0
+        eyePaused = False
+        eyeDemo = False
+        eyeKeyboard = False
+        eyeKeyX = 0.0
+        eyeKeyY = 0.0
+        eyeGlitch = True
+        eyeDepth = True
+        eyeResetQueued = False
+        eyeDirty = True
+      ceMouseX = Pointer.x / 310.0
+      ceMouseY = -Pointer.y / 170.0
+      if ceMouseX < -1.0:
+        ceMouseX = -1.0
+      if ceMouseX > 1.0:
+        ceMouseX = 1.0
+      if ceMouseY < -1.0:
+        ceMouseY = -1.0
+      if ceMouseY > 1.0:
+        ceMouseY = 1.0
+      if Pointer.x != eyeLastMouseX or Pointer.y != eyeLastMouseY:
+        eyeDemo = False
+        eyeKeyboard = False
+        eyeLastMouseX = Pointer.x
+        eyeLastMouseY = Pointer.y
+      if eyeKeyboard:
+        ceMouseX = eyeKeyX
+        ceMouseY = eyeKeyY
+      if Pointer.isDown and not eyeMouseHeld:
+        if Pointer.y >= -174 and Pointer.y <= -142 and Pointer.x >= 175 and Pointer.x <= 225:
+          eyePupilBias -= 0.07
+          if eyePupilBias < -0.4:
+            eyePupilBias = -0.4
+          eyePupil -= 0.07
+          if eyePupil < 0.48:
+            eyePupil = 0.48
+        else:
+          if Pointer.y >= -174 and Pointer.y <= -142 and Pointer.x >= 235 and Pointer.x <= 285:
+            eyePupilBias += 0.07
+            if eyePupilBias > 0.4:
+              eyePupilBias = 0.4
+            eyePupil += 0.07
+            if eyePupil > 1.6:
+              eyePupil = 1.6
+          else:
+            eyeBlinkAt = eyeTime
+            eyeGlitchAt = eyeTime
+            if eyePaused:
+              if eyeBlink >= 0.5:
+                eyeBlink = 0.0
+              else:
+                eyeBlink = 1.0
+              eyeOpen = 0.72 * (1.0 - eyeBlink)
+        eyeDirty = True
+      eyeMouseHeld = Pointer.isDown
+      if not eyePaused:
+        eyeTime += ceElapsed
+        if eyeDemo:
+          ceMouseX = Math.sin(eyeTime * 43.0) * 0.8
+          ceMouseY = Math.sin(eyeTime * 31.0 + 34.0) * 0.65
+        ceFollow = ceDt * 9.0
+        if ceFollow > 0.8:
+          ceFollow = 0.8
+        eyeYaw += (ceMouseX * 0.45 - eyeYaw) * ceFollow
+        eyePitch += (ceMouseY * 0.30 - eyePitch) * ceFollow
+        ceNear = 1.0 - (ceMouseX * ceMouseX + ceMouseY * ceMouseY) / 0.7225
+        if ceNear < 0.0:
+          ceNear = 0.0
+        cePupilTarget = 1.12 - ceNear * 0.46 + eyePupilBias
+        if cePupilTarget < 0.48:
+          cePupilTarget = 0.48
+        if cePupilTarget > 1.6:
+          cePupilTarget = 1.6
+        eyePupil += (cePupilTarget - eyePupil) * ceFollow
+        if eyeTime >= eyeNextBlink:
+          eyeBlinkAt = eyeTime
+          eyeNextBlink = eyeTime + 6.0
+        ceBlinkAge = eyeTime - eyeBlinkAt
+        eyeBlink = 0.0
+        if ceBlinkAge >= 0.0 and ceBlinkAge < 0.6:
+          eyeBlink = Math.sin(ceBlinkAge / 0.6 * 180.0)
+        eyeOpen = 0.72 * (1.0 - eyeBlink)
+      cePulse = 0.0
+      if eyeGlitch:
+        cePulse = 1.0 - (eyeTime - eyeGlitchAt) / 0.5
+        if cePulse < 0.0:
+          cePulse = 0.0
+        if eyeTime % 6.9 < 0.13:
+          cePulse = 0.36
+      if eyeYaw > Glyph.mYaw + 0.0005 or eyeYaw < Glyph.mYaw - 0.0005:
+        eyeDirty = True
+      if eyePitch > Glyph.mPitch + 0.0005 or eyePitch < Glyph.mPitch - 0.0005:
+        eyeDirty = True
+      if eyePupil > Glyph.mPupil + 0.001 or eyePupil < Glyph.mPupil - 0.001:
+        eyeDirty = True
+      if eyeOpen > Glyph.mOpen + 0.001 or eyeOpen < Glyph.mOpen - 0.001:
+        eyeDirty = True
+      if cePulse != Glyph.mPulse:
+        eyeDirty = True
+      if eyeDirty:
+        eyeDirty = False
+        Glyph.drawFrame()
+        eyeFrames += 1
+      if not eyeInitFailed:
+        eyeStatus = "ASCII 3D | Lớp " + str(Glyph.mReady) + "/172 | Thế hệ " + str(Glyph.mGeneration) + " | Dừng " + str(eyePaused) + " | Demo " + str(eyeDemo)
+      wait(0.025)
+  when keyPressed("space"):
+    eyePaused = not eyePaused
+    eyeDirty = True
+  when keyPressed("d"):
+    eyeDemo = not eyeDemo
+    eyeKeyboard = False
+    eyeDirty = True
+  when keyPressed("g"):
+    eyeGlitch = not eyeGlitch
+    eyeGlitchAt = eyeTime
+    eyeDirty = True
+  when keyPressed("3"):
+    eyeDepth = not eyeDepth
+    eyeDirty = True
+  when keyPressed("b"):
+    eyeBlinkAt = eyeTime
+    eyeGlitchAt = eyeTime
+    if eyePaused:
+      if eyeBlink >= 0.5:
+        eyeBlink = 0.0
+      else:
+        eyeBlink = 1.0
+      eyeOpen = 0.72 * (1.0 - eyeBlink)
+    eyeDirty = True
+  when keyPressed("r"):
+    eyeResetQueued = True
+    eyeDirty = True
+  when keyPressed("left arrow"):
+    if not eyeKeyboard:
+      eyeKeyX = eyeYaw / 0.45
+      eyeKeyY = eyePitch / 0.30
+    eyeKeyboard = True
+    eyeDemo = False
+    eyeKeyX -= 0.25
+    if eyeKeyX < -1.0:
+      eyeKeyX = -1.0
+    if eyePaused:
+      eyeYaw = eyeKeyX * 0.45
+      eyePitch = eyeKeyY * 0.30
+    eyeDirty = True
+  when keyPressed("right arrow"):
+    if not eyeKeyboard:
+      eyeKeyX = eyeYaw / 0.45
+      eyeKeyY = eyePitch / 0.30
+    eyeKeyboard = True
+    eyeDemo = False
+    eyeKeyX += 0.25
+    if eyeKeyX > 1.0:
+      eyeKeyX = 1.0
+    if eyePaused:
+      eyeYaw = eyeKeyX * 0.45
+      eyePitch = eyeKeyY * 0.30
+    eyeDirty = True
+  when keyPressed("up arrow"):
+    if not eyeKeyboard:
+      eyeKeyX = eyeYaw / 0.45
+      eyeKeyY = eyePitch / 0.30
+    eyeKeyboard = True
+    eyeDemo = False
+    eyeKeyY -= 0.25
+    if eyeKeyY < -1.0:
+      eyeKeyY = -1.0
+    if eyePaused:
+      eyeYaw = eyeKeyX * 0.45
+      eyePitch = eyeKeyY * 0.30
+    eyeDirty = True
+  when keyPressed("down arrow"):
+    if not eyeKeyboard:
+      eyeKeyX = eyeYaw / 0.45
+      eyeKeyY = eyePitch / 0.30
+    eyeKeyboard = True
+    eyeDemo = False
+    eyeKeyY += 0.25
+    if eyeKeyY > 1.0:
+      eyeKeyY = 1.0
+    if eyePaused:
+      eyeYaw = eyeKeyX * 0.45
+      eyePitch = eyeKeyY * 0.30
+    eyeDirty = True
+  when keyPressed("h"):
+    if eyeHint == "":
+      eyeHint = "CHUỘT/MŨI TÊN nhìn | B chớp | SPACE dừng | D demo | G glitch | 3 3D | R reset | NÚT +/- đồng tử | H"
+    else:
+      eyeHint = ""
+    eyeDirty = True
+  when keyPressed("+"):
+    eyePupilBias += 0.07
+    if eyePupilBias > 0.4:
+      eyePupilBias = 0.4
+    eyePupil += 0.07
+    if eyePupil > 1.6:
+      eyePupil = 1.6
+    eyeDirty = True
+  when keyPressed("="):
+    eyePupilBias += 0.07
+    if eyePupilBias > 0.4:
+      eyePupilBias = 0.4
+    eyePupil += 0.07
+    if eyePupil > 1.6:
+      eyePupil = 1.6
+    eyeDirty = True
+  when keyPressed("-"):
+    eyePupilBias -= 0.07
+    if eyePupilBias < -0.4:
+      eyePupilBias = -0.4
+    eyePupil -= 0.07
+    if eyePupil < 0.48:
+      eyePupil = 0.48
+    eyeDirty = True
+  actor Glyph:
+    costume Mat1("user:tran.xuan.duong/CEFine01")
+    costume Mat2("user:tran.xuan.duong/CEFine02")
+    costume Mat3("user:tran.xuan.duong/CEFine03")
+    costume Mat4("user:tran.xuan.duong/CEFine04")
+    costume Mat5("user:tran.xuan.duong/CEFine05")
+    costume Mat6("user:tran.xuan.duong/CEFine06")
+    costume Mat7("user:tran.xuan.duong/CEFine07")
+    costume Mat8("user:tran.xuan.duong/CEFine08")
+    costume Mat9("user:tran.xuan.duong/CEFine09")
+    costume Mat10("user:tran.xuan.duong/CEFine10")
+    costume Mat11("user:tran.xuan.duong/CEFine11")
+    costume Mat12("user:tran.xuan.duong/CEFine12")
+    costume Mat13("user:tran.xuan.duong/CEFine13")
+    costume Mat14("user:tran.xuan.duong/CEFine14")
+    costume Mat15("user:tran.xuan.duong/CEFine15")
+    costume Mat16("user:tran.xuan.duong/CEFine16")
+    costume Mat17("user:tran.xuan.duong/CEFineBg")
+    costume Mat18("user:tran.xuan.duong/CEEyeMask")
+    costume Mat19("user:tran.xuan.duong/CEPupil")
+    costume Mat20("user:tran.xuan.duong/CELid")
+    costume Mat21("user:tran.xuan.duong/CEPlus")
+    costume Mat22("user:tran.xuan.duong/CEMinus")
+    mNX = [-1.275,-1.125,-0.975,-0.825,-0.675,-0.525,-0.375,-0.225,-0.075,0.075,0.225,0.375,0.525,0.675,0.825,0.975,1.125,1.275,-1.275,-1.125,-0.975,-0.825,-0.675,-0.525,-0.375,-0.225,-0.075,0.075,0.225,0.375,0.525,0.675,0.825,0.975,1.125,1.275,-1.275,-1.125,-0.975,-0.825,-0.675,-0.525,-0.375,-0.225,-0.075,0.075,0.225,0.375,0.525,0.675,0.825,0.975,1.125,1.275,-1.275,-1.125,-0.975,-0.825,-0.675,-0.525,-0.375,-0.225,-0.075,0.075,0.225,0.375,0.525,0.675,0.825,0.975,1.125,1.275,-1.275,-1.125,-0.975,-0.825,-0.675,-0.525,-0.375,-0.225,-0.075,0.075,0.225,0.375,0.525,0.675,0.825,0.975,1.125,1.275,-1.275,-1.125,-0.975,-0.825,-0.675,-0.525,-0.375,-0.225,-0.075,0.075,0.225,0.375,0.525,0.675,0.825,0.975,1.125,1.275,-1.275,-1.125,-0.975,-0.825,-0.675,-0.525,-0.375,-0.225,-0.075,0.075,0.225,0.375,0.525,0.675,0.825,0.975,1.125,1.275,-1.275,-1.125,-0.975,-0.825,-0.675,-0.525,-0.375,-0.225,-0.075,0.075,0.225,0.375,0.525,0.675,0.825,0.975,1.125,1.275,-1.275,-1.125,-0.975,-0.825,-0.675,-0.525,-0.375,-0.225,-0.075,0.075,0.225,0.375,0.525,0.675,0.825,0.975,1.125,1.275]
+    mNY = [-0.65778,-0.65778,-0.65778,-0.65778,-0.65778,-0.65778,-0.65778,-0.65778,-0.65778,-0.65778,-0.65778,-0.65778,-0.65778,-0.65778,-0.65778,-0.65778,-0.65778,-0.65778,-0.49333,-0.49333,-0.49333,-0.49333,-0.49333,-0.49333,-0.49333,-0.49333,-0.49333,-0.49333,-0.49333,-0.49333,-0.49333,-0.49333,-0.49333,-0.49333,-0.49333,-0.49333,-0.32889,-0.32889,-0.32889,-0.32889,-0.32889,-0.32889,-0.32889,-0.32889,-0.32889,-0.32889,-0.32889,-0.32889,-0.32889,-0.32889,-0.32889,-0.32889,-0.32889,-0.32889,-0.16444,-0.16444,-0.16444,-0.16444,-0.16444,-0.16444,-0.16444,-0.16444,-0.16444,-0.16444,-0.16444,-0.16444,-0.16444,-0.16444,-0.16444,-0.16444,-0.16444,-0.16444,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.16444,0.16444,0.16444,0.16444,0.16444,0.16444,0.16444,0.16444,0.16444,0.16444,0.16444,0.16444,0.16444,0.16444,0.16444,0.16444,0.16444,0.16444,0.32889,0.32889,0.32889,0.32889,0.32889,0.32889,0.32889,0.32889,0.32889,0.32889,0.32889,0.32889,0.32889,0.32889,0.32889,0.32889,0.32889,0.32889,0.49333,0.49333,0.49333,0.49333,0.49333,0.49333,0.49333,0.49333,0.49333,0.49333,0.49333,0.49333,0.49333,0.49333,0.49333,0.49333,0.49333,0.49333,0.65778,0.65778,0.65778,0.65778,0.65778,0.65778,0.65778,0.65778,0.65778,0.65778,0.65778,0.65778,0.65778,0.65778,0.65778,0.65778,0.65778,0.65778]
+    mNZ = [0,0,0,0,0.33422,0.5401,0.65323,0.71882,0.74947,0.74947,0.71882,0.65323,0.5401,0.33422,0,0,0,0,0,0,0,0.27568,0.54863,0.69354,0.78485,0.84024,0.8666,0.8666,0.84024,0.78485,0.69354,0.54863,0.27568,0,0,0,0,0,0,0.45957,0.66046,0.78499,0.86672,0.91717,0.94139,0.94139,0.91717,0.86672,0.78499,0.66046,0.45957,0,0,0,0,0,0.14944,0.54068,0.71926,0.83506,0.91232,0.96038,0.98353,0.98353,0.96038,0.91232,0.83506,0.71926,0.54068,0.14944,0,0,0,0,0.2222,0.56513,0.73782,0.8511,0.92702,0.97436,0.99718,0.99718,0.97436,0.92702,0.8511,0.73782,0.56513,0.2222,0,0,0,0,0.14944,0.54068,0.71926,0.83506,0.91232,0.96038,0.98353,0.98353,0.96038,0.91232,0.83506,0.71926,0.54068,0.14944,0,0,0,0,0,0.45957,0.66046,0.78499,0.86672,0.91717,0.94139,0.94139,0.91717,0.86672,0.78499,0.66046,0.45957,0,0,0,0,0,0,0.27568,0.54863,0.69354,0.78485,0.84024,0.8666,0.8666,0.84024,0.78485,0.69354,0.54863,0.27568,0,0,0,0,0,0,0,0.33422,0.5401,0.65323,0.71882,0.74947,0.74947,0.71882,0.65323,0.5401,0.33422,0,0,0,0]
+    mDZDX = [2.83333,2.5,2.16667,1.83333,1.5,0.97205,0.57407,0.31301,0.10007,-0.10007,-0.31301,-0.57407,-0.97205,-1.5,-1.83333,-2.16667,-2.5,-2.83333,2.83333,2.5,2.16667,1.83333,1.23033,0.75699,0.4778,0.26778,0.08655,-0.08655,-0.26778,-0.4778,-0.75699,-1.23033,-1.83333,-2.16667,-2.5,-2.83333,2.83333,2.5,2.16667,1.79515,1.02202,0.6688,0.43266,0.24532,0.07967,-0.07967,-0.24532,-0.43266,-0.6688,-1.02202,-1.79515,-2.16667,-2.5,-2.83333,2.83333,2.5,2.16667,1.52586,0.93847,0.62869,0.41104,0.23428,0.07626,-0.07626,-0.23428,-0.41104,-0.62869,-0.93847,-1.52586,-2.16667,-2.5,-2.83333,2.83333,2.5,2.16667,1.45983,0.91486,0.61685,0.40452,0.23092,0.07521,-0.07521,-0.23092,-0.40452,-0.61685,-0.91486,-1.45983,-2.16667,-2.5,-2.83333,2.83333,2.5,2.16667,1.52586,0.93847,0.62869,0.41104,0.23428,0.07626,-0.07626,-0.23428,-0.41104,-0.62869,-0.93847,-1.52586,-2.16667,-2.5,-2.83333,2.83333,2.5,2.16667,1.79515,1.02202,0.6688,0.43266,0.24532,0.07967,-0.07967,-0.24532,-0.43266,-0.6688,-1.02202,-1.79515,-2.16667,-2.5,-2.83333,2.83333,2.5,2.16667,1.83333,1.23033,0.75699,0.4778,0.26778,0.08655,-0.08655,-0.26778,-0.4778,-0.75699,-1.23033,-1.83333,-2.16667,-2.5,-2.83333,2.83333,2.5,2.16667,1.83333,1.5,0.97205,0.57407,0.31301,0.10007,-0.10007,-0.31301,-0.57407,-0.97205,-1.5,-1.83333,-2.16667,-2.5,-2.83333]
+    mDZDY = [1.46173,1.46173,1.46173,1.46173,1.46173,1.21789,1.00697,0.91508,0.87766,0.87766,0.91508,1.00697,1.21789,1.46173,1.46173,1.46173,1.46173,1.46173,1.0963,1.0963,1.0963,1.0963,0.89921,0.71133,0.62857,0.58714,0.56927,0.56927,0.58714,0.62857,0.71133,0.89921,1.0963,1.0963,1.0963,1.0963,0.73086,0.73086,0.73086,0.71564,0.49797,0.41897,0.37946,0.35859,0.34937,0.34937,0.35859,0.37946,0.41897,0.49797,0.71564,0.73086,0.73086,0.73086,0.36543,0.36543,0.36543,0.30414,0.22863,0.19692,0.18025,0.17123,0.1672,0.1672,0.17123,0.18025,0.19692,0.22863,0.30414,0.36543,0.36543,0.36543,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-0.36543,-0.36543,-0.36543,-0.30414,-0.22863,-0.19692,-0.18025,-0.17123,-0.1672,-0.1672,-0.17123,-0.18025,-0.19692,-0.22863,-0.30414,-0.36543,-0.36543,-0.36543,-0.73086,-0.73086,-0.73086,-0.71564,-0.49797,-0.41897,-0.37946,-0.35859,-0.34937,-0.34937,-0.35859,-0.37946,-0.41897,-0.49797,-0.71564,-0.73086,-0.73086,-0.73086,-1.0963,-1.0963,-1.0963,-1.0963,-0.89921,-0.71133,-0.62857,-0.58714,-0.56927,-0.56927,-0.58714,-0.62857,-0.71133,-0.89921,-1.0963,-1.0963,-1.0963,-1.0963,-1.46173,-1.46173,-1.46173,-1.46173,-1.46173,-1.21789,-1.00697,-0.91508,-0.87766,-0.87766,-0.91508,-1.00697,-1.21789,-1.46173,-1.46173,-1.46173,-1.46173,-1.46173]
+    mCostume = [9,12,11,10,9,12,11,2,1,8,7,10,9,12,11,10,9,12,12,11,10,9,12,7,6,5,4,3,2,1,8,11,10,9,12,11,11,10,9,12,11,2,1,8,7,6,5,4,3,10,9,12,11,10,10,9,12,11,6,5,4,3,2,1,8,7,6,5,12,11,10,9,9,12,11,10,1,8,7,6,5,4,3,2,1,8,11,10,9,12,12,11,10,9,4,3,2,1,8,7,6,5,4,3,10,9,12,11,11,10,9,12,11,6,5,4,3,2,1,8,7,10,9,12,11,10,10,9,12,11,10,1,8,7,6,5,4,3,2,9,12,11,10,9,9,12,11,10,9,12,11,2,1,8,7,10,9,12,11,10,9,12]
+    mQueue = []
+    mGeneration = 0
+    mReady = 0
+    mRole = -1
+    mLastGeneration = -1
+    mShown = False
+    mTargetWidth = 0.0
+    mTargetX = 0.0
+    mTargetY = 0.0
+    mTargetHeading = 90.0
+    mTargetAlpha = 100.0
+    mVisible = False
+    mLastTint = ""
+    mLastWidth = -10000.0
+    mLastHeading = -10000.0
+    mLastAlpha = -10000.0
+    mLastX = -10000.0
+    mLastY = -10000.0
+    mCY = 1.0
+    mSY = 0.0
+    mCP = 1.0
+    mSP = 0.0
+    mYaw = 0.0
+    mPitch = 0.0
+    mPupil = 1.0
+    mOpen = 0.72
+    mPulse = 0.0
+    mDeep = True
+    def prepare():
+      hide()
+      mQueue = []
+      mReady = 0
+      mGeneration = 0
+      drawFrame()
+      for mCounter in range(172):
+        mQueue.append(171 - mCounter)
+      for mCounter in range(172):
+        createClone(self)
+        mAckTarget = mCounter + 1
+        mAckDeadline = Timer.read() + 2.0
+        while mReady < mAckTarget and Timer.read() < mAckDeadline:
+          wait(0.001)
+        if mReady < mAckTarget:
+          stage.eyeInitFailed = True
+          stage.eyeStatus = "Khởi tạo chưa đủ lớp: " + str(mReady) + "/172; đã hết thời gian chờ."
+          return
+    def drawFrame():
+      mYaw = eyeYaw
+      mPitch = eyePitch
+      mPupil = eyePupil
+      mOpen = eyeOpen
+      mDeep = eyeDepth
+      mCY = Math.cos(eyeYaw * 57.2957795131)
+      mSY = Math.sin(eyeYaw * 57.2957795131)
+      mCP = Math.cos(eyePitch * 57.2957795131)
+      mSP = Math.sin(eyePitch * 57.2957795131)
+      mPulse = 0
+      if eyeGlitch:
+        mPulse = 1 - (eyeTime - eyeGlitchAt) / 0.5
+        if mPulse < 0:
+          mPulse = 0
+        if eyeTime % 6.9 < 0.13:
+          mPulse = 0.36
+      mGeneration += 1
+    when cloned:
+      if len(Glyph.mQueue) == 0:
+        deleteClone()
+        return
+      mRole = Glyph.mQueue.pop()
+      mLastGeneration = -1
+      mShown = False
+      mLastTint = ""
+      mLastWidth = -10000.0
+      mLastHeading = -10000.0
+      mLastAlpha = -10000.0
+      mLastX = -10000.0
+      mLastY = -10000.0
+      hide()
+      rotationStyle = RotationStyle.allAround
+      heading = 90
+      opacity = 100
+      setCssTint("#ffffff")
+      if mRole >= 170:
+        if mRole == 170:
+          setCostume(21)
+          setPosition(260, -158)
+        else:
+          setCostume(22)
+          setPosition(200, -158)
+        costumeWidth = 50
+        goToFront()
+        show()
+        Glyph.mReady += 1
+        return
+      if mRole < 162:
+        setCostume(mCostume[mRole])
+        goToFront()
+      else:
+        if mRole == 162:
+          setCostume(20)
+          costumeWidth = 1000
+          setPosition(0, 0)
+          goToBack()
+          show()
+          Glyph.mReady += 1
+          return
+        else:
+          if mRole == 163:
+            setCostume(19)
+          else:
+            if mRole == 164 or mRole == 165:
+              setCostume(13)
+            else:
+              if mRole == 166:
+                setCostume(18)
+                costumeWidth = 640
+                setPosition(0, 0)
+                goToFront()
+                show()
+                Glyph.mReady += 1
+                return
+              else:
+                if mRole == 167 or mRole == 168:
+                  setCostume(20)
+                  costumeWidth = 1000
+                  heading = 78.6900675
+                else:
+                  setCostume(17)
+                  costumeWidth = 640
+                  setPosition(0, 0)
+                  goToFront()
+                  show()
+                  Glyph.mReady += 1
+                  return
+          goToFront()
+      Glyph.mReady += 1
+      while True:
+        if Glyph.mGeneration != mLastGeneration:
+          mLastGeneration = Glyph.mGeneration
+          updateRetained()
+        wait(0.025)
+    def updateRetained():
+      mVisible = True
+      mTargetTint = "#ffffff"
+      mTargetHeading = 90.0
+      mTargetAlpha = 100.0
+      if mRole < 162:
+        mLocalX = mNX[mRole]
+        mLocalY = mNY[mRole]
+        mLocalZ = mNZ[mRole]
+        mMaterial = mCostume[mRole]
+        mRad = Math.sqrt(mLocalX * mLocalX + mLocalY * mLocalY)
+        mTextureScale = 1.0
+        mTextureTurn = 0.0
+        if mMaterial < 9 and mRad > 0.001:
+          mInnerWeight = 1.0 - mRad / 0.74
+          if mInnerWeight < 0.0:
+            mInnerWeight = 0.0
+          mTextureScale = 1.0 + (Glyph.mPupil - 1.0) * 0.06 * mInnerWeight
+          mTextureTurn = (Glyph.mPupil - 1.0) * 3.0 * mInnerWeight
+        mRotX = mLocalX * Glyph.mCY + mLocalZ * Glyph.mSY
+        mRotZ1 = -mLocalX * Glyph.mSY + mLocalZ * Glyph.mCY
+        mRotY = mLocalY * Glyph.mCP + mRotZ1 * Glyph.mSP
+        mRotZ = -mLocalY * Glyph.mSP + mRotZ1 * Glyph.mCP
+        if mRotZ > -0.10 or mNZ[mRole] < 0.01:
+          mDxX = Glyph.mCY + Glyph.mSY * mDZDX[mRole]
+          mDxY = (-Glyph.mSY + Glyph.mCY * mDZDX[mRole]) * Glyph.mSP
+          mDyX = Glyph.mSY * mDZDY[mRole]
+          mDyY = Glyph.mCP + Glyph.mCY * mDZDY[mRole] * Glyph.mSP
+          mWidthSq = mDxX * mDxX + mDxY * mDxY
+          mHeightSq = (mDyX * mDyX + mDyY * mDyY) * 0.974
+          if mHeightSq > mWidthSq:
+            mWidthSq = mHeightSq
+          mPatchWidth = 42.0 * Math.sqrt(mWidthSq) * mTextureScale
+          if mPatchWidth < 40:
+            mPatchWidth = 40
+          if mPatchWidth > 74:
+            mPatchWidth = 74
+          mLit = -0.36 * mRotX - 0.40 * mRotY + 0.84 * mRotZ
+          if mLit < 0:
+            mLit = 0
+          if mLit > 1:
+            mLit = 1
+          mAlpha = 100
+          if Glyph.mDeep:
+            mAlpha = 42 + 58 * mLit
+            if mMaterial < 9:
+              mUVRadius = 0.54 * mRad / (mLocalZ + 0.50)
+              mRimDistance = mUVRadius - 0.325
+              if mRimDistance < 0.0:
+                mRimDistance = -mRimDistance
+              mRimWeight = 1.0 - mRimDistance / 0.055
+              if mRimWeight < 0.0:
+                mRimWeight = 0.0
+              mAlpha *= 1.0 - 0.18 * mRimWeight
+            mLidTX = mRotX * 224 / 295
+            mLidBase = 1.0 - mLidTX * mLidTX
+            if mLidBase < 0.0:
+              mLidBase = 0.0
+            mLidArch = (mLidBase + Math.sqrt(mLidBase)) * 0.5
+            mUpperY = mRotX * 44.8 + 126 * mLidArch
+            mLidDistance = (mUpperY + mRotY * 224) / 65
+            if mLidDistance < 0.0:
+              mLidDistance = 0.0
+            if mLidDistance > 1.0:
+              mLidDistance = 1.0
+            mAlpha *= 0.76 + 0.24 * mLidDistance
+            if mAlpha < 34:
+              mAlpha = 34
+          mTargetWidth = mPatchWidth
+          mTargetHeading = 90 + Math.atan2(mDxY, mDxX) + mTextureTurn
+          mTargetAlpha = mAlpha
+          mShift = 0
+          if Glyph.mPulse > 0.1 and mRole % 19 < 2:
+            mShift = Glyph.mPulse * (mRole % 17 - 8) * 2
+            if mRole % 2 == 0:
+              mTargetTint = "#48eaff"
+            else:
+              mTargetTint = "#f16082"
+          mTargetX = mRotX * 224 + mShift
+          mTargetY = -mRotY * 224
+        else:
+          mVisible = False
+      else:
+        if mRole == 163:
+          mPupilRX = 84 * Glyph.mPupil * Glyph.mCY
+          mPupilRY = 84 * Glyph.mPupil * Glyph.mCP
+          mTargetWidth = 2 * Math.sqrt(mPupilRX * mPupilRY)
+          mTargetX = Glyph.mSY * 224
+          mTargetY = -Glyph.mCY * Glyph.mSP * 224
+        else:
+          if mRole == 164:
+            mTargetWidth = 18.0
+            mTargetAlpha = 90.0
+            mTargetX = -34 + Glyph.mYaw * 90
+            mTargetY = 30 - Glyph.mPitch * 90
+          else:
+            if mRole == 165:
+              mTargetWidth = 10.0
+              mTargetAlpha = 68.0
+              mTargetX = 43 + Glyph.mYaw * 70
+              mTargetY = -22 - Glyph.mPitch * 70
+            else:
+              if mRole == 167 or mRole == 168:
+                if Glyph.mOpen < 0.70:
+                  mTargetWidth = 1000.0
+                  mTargetHeading = 78.6900675
+                  mRatio = Glyph.mOpen / 0.72
+                  if mRatio < 0:
+                    mRatio = 0
+                  if mRatio > 1:
+                    mRatio = 1
+                  if mRole == 167:
+                    mGap = 145 * mRatio - 3
+                    mTargetX = -0.196116 * (250 + mGap)
+                    mTargetY = 0.980581 * (250 + mGap)
+                  else:
+                    mGap = 135 * mRatio - 3
+                    mTargetX = 0.196116 * (250 + mGap)
+                    mTargetY = -0.980581 * (250 + mGap)
+                else:
+                  mVisible = False
+      if mVisible:
+        if mTargetTint != mLastTint:
+          setCssTint(mTargetTint)
+          mLastTint = mTargetTint
+        if mTargetWidth > mLastWidth + 0.1 or mTargetWidth < mLastWidth - 0.1:
+          costumeWidth = mTargetWidth
+          mLastWidth = mTargetWidth
+        if mTargetHeading > mLastHeading + 0.15 or mTargetHeading < mLastHeading - 0.15:
+          heading = mTargetHeading
+          mLastHeading = mTargetHeading
+        if mTargetAlpha > mLastAlpha + 0.5 or mTargetAlpha < mLastAlpha - 0.5:
+          opacity = mTargetAlpha
+          mLastAlpha = mTargetAlpha
+        if mTargetX > mLastX + 0.1 or mTargetX < mLastX - 0.1 or mTargetY > mLastY + 0.1 or mTargetY < mLastY - 0.1:
+          setPosition(mTargetX, mTargetY)
+          mLastX = mTargetX
+          mLastY = mTargetY
+        if not mShown:
+          show()
+          mShown = True
+      else:
+        if mShown:
+          hide()
+          mShown = False
