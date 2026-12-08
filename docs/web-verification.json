@@ -1,10 +1,12 @@
 {
   "date": "2026-12-08",
   "url": "http://127.0.0.1:8765/",
-  "visualScope": "Default woman horror portrait with a sinister smile, no horns, branched crimson scleral blood vessels, and automatic camera request on visible HTTPS/localhost entry.",
+  "visualScope": "Default Hello Kitty horror theme matching the approved concept: one watching eye, one empty socket, thin whiskers, damaged ears and crimson claw scratches. Woman portrait and original eye remain selectable; camera starts automatically on visible HTTPS/localhost entry.",
   "checks": [
     "Original 168 x 74 eye renderer is healthy",
-    "Woman horror portrait is the default mode",
+    "Hello Kitty horror is the default theme",
+    "Theme selector exposes the default Hello Kitty theme",
+    "Approved Hello Kitty artwork finishes decoding",
     "Camera permission is requested once automatically on page entry",
     "Denied automatic camera permission has a recovery message",
     "No detector assets loaded after camera permission denial",
@@ -12,10 +14,14 @@
     "Pause works",
     "Paused animation time stays still",
     "Pupil control still works while paused",
-    "Default portrait can switch to the original single eye",
-    "Horror portrait mode toggles on",
+    "Woman portrait remains selectable",
+    "Woman portrait visibly differs from the Hello Kitty theme",
+    "Default Hello Kitty theme can switch to the original single eye",
+    "Face toggle restores the previously selected Hello Kitty theme",
     "Face mode updates button ARIA",
     "Full face actually changes the rendered canvas",
+    "Keyboard M restores the last selected woman portrait",
+    "Native keyboard theme selection is not stolen by gaze shortcuts",
     "PNG export produces a real PNG",
     "Help opens accessibly",
     "Escape dismisses help",
@@ -47,30 +53,43 @@
     "Real detector loads no external HTTP services",
     "Real detector stop releases its synthetic video track",
     "375px reduced motion starts paused without glitch",
-    "375px portrait is shown by default",
+    "375px Hello Kitty is shown by default",
     "375px has no horizontal overflow",
     "375px controls meet 44px touch height",
     "375px all controls fit in viewport",
     "375px artwork stays above controls",
     "812px reduced motion starts paused without glitch",
-    "812px portrait is shown by default",
+    "812px Hello Kitty is shown by default",
     "812px has no horizontal overflow",
     "812px controls meet 44px touch height",
     "812px all controls fit in viewport",
     "812px artwork stays above controls",
-    "Offline file opens the portrait without requesting camera",
+    "Offline file opens Hello Kitty artwork without requesting camera",
     "Offline file can still switch to the original eye",
-    "Horror portrait and eye still work from a file while offline",
-    "Eye and horror portrait profiling completes for 45 warm frames each",
+    "Hello Kitty and eye still work from a file while offline",
+    "Woman portrait also remains available offline",
+    "Missing eye socket is dark rather than a second eyeball",
+    "Surviving Hello Kitty eye visibly looks right",
+    "Empty socket remains dark during rightward gaze",
+    "Only the surviving eye moves; empty socket pixels stay unchanged",
+    "Surviving Hello Kitty eye visibly changes toward the left",
+    "Empty socket remains dark during leftward gaze",
+    "Empty socket pixels also stay unchanged when looking left",
+    "Pupil control visibly changes the surviving Hello Kitty eye",
+    "Blink visibly closes the surviving Hello Kitty eye",
+    "All three themes finish 45 warm render samples each",
     "No uncaught JavaScript errors across checked pages"
   ],
   "failures": [],
   "javascriptErrors": [],
   "screenshots": [
+    ".impeccable\\review\\woman-desktop.png",
     ".impeccable\\review\\eye-desktop.png",
     ".impeccable\\review\\desktop.png",
     ".impeccable\\review\\mobile.png",
-    ".impeccable\\review\\mobile-landscape.png"
+    ".impeccable\\review\\mobile-landscape.png",
+    ".impeccable\\review\\kitty-gaze-right.png",
+    ".impeccable\\review\\kitty-gaze-left.png"
   ],
   "webcamEvidence": "Synthetic canvas video with stub detector callbacks for lifecycle checks, plus the real bundled MediaPipe model on blank synthetic video. No physical webcam claim in this report.",
   "physicalWebcamReport": "webcam-hardware-verification.json",
@@ -78,17 +97,23 @@
   "rendererPerformance": {
     "eye": {
       "samples": 45,
-      "medianMs": 34.9,
-      "p95Ms": 43.7,
-      "maxMs": 45
+      "medianMs": 27.8,
+      "p95Ms": 35.9,
+      "maxMs": 39.4
     },
-    "horrorPortrait": {
+    "woman": {
       "samples": 45,
-      "medianMs": 32.4,
-      "p95Ms": 41.6,
-      "maxMs": 43
+      "medianMs": 28.4,
+      "p95Ms": 35.8,
+      "maxMs": 37.1
+    },
+    "kitty": {
+      "samples": 45,
+      "medianMs": 4.9,
+      "p95Ms": 6.1,
+      "maxMs": 17
     }
   },
-  "passed": 60,
+  "passed": 76,
   "failed": 0
 }

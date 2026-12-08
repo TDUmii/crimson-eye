@@ -15,13 +15,14 @@ const review = path.join(root, '.impeccable/review');
 fs.mkdirSync(review, { recursive: true });
 const report = {
   date: '2026-12-08', url,
-  visualScope: 'Default woman horror portrait with a sinister smile, no horns, branched crimson scleral blood vessels, and automatic camera request on visible HTTPS/localhost entry.',
+  visualScope: 'Default Hello Kitty horror theme matching the approved concept: one watching eye, one empty socket, thin whiskers, damaged ears and crimson claw scratches. Woman portrait and original eye remain selectable; camera starts automatically on visible HTTPS/localhost entry.',
   checks: [], failures: [], javascriptErrors: [], screenshots: [],
   webcamEvidence: 'Synthetic canvas video with stub detector callbacks for lifecycle checks, plus the real bundled MediaPipe model on blank synthetic video. No physical webcam claim in this report.',
   physicalWebcamReport: 'webcam-hardware-verification.json'
 };
 const check = (name, condition) => { assert.ok(condition, name); report.checks.push(name); };
 const state = page => page.evaluate(() => window.crimsonEye.getState());
+const waitForKitty = page => page.waitForFunction(() => window.crimsonEye?.getState().kittyReady === true);
 const checksum = page => page.evaluate(() => {
   const image = document.getElementById('eye').getContext('2d').getImageData(0, 0, 2016, 1332).data;
   let sum = 0;
@@ -33,6 +34,10 @@ async function shot(page, name) {
   report.screenshots.push(path.relative(root, path.join(review, name)));
 }
 async function focusArt(page) { await page.locator('#eye').focus(); }
+async function selectTheme(page, theme) {
+  await page.locator('#themeSelect').selectOption(theme);
+  await page.waitForFunction(value => window.crimsonEye.getState().theme === value, theme);
+}
 async function denyCamera(context) {
   await context.addInitScript(() => {
     window.__mediaCalls = 0;
@@ -52,9 +57,12 @@ async function baseChecks(browser) {
   page.on('pageerror', error => report.javascriptErrors.push(error.message));
   await page.goto(url);
   await page.waitForFunction(() => window.crimsonEye?.selfCheck().ok);
+  await waitForKitty(page);
   await page.waitForFunction(() => window.crimsonEye.getState().cameraState === 'error');
   check('Original 168 x 74 eye renderer is healthy', (await state(page)).glyphs === 12432);
-  check('Woman horror portrait is the default mode', (await state(page)).faceMode);
+  check('Hello Kitty horror is the default theme', (await state(page)).theme === 'kitty' && (await state(page)).faceMode);
+  check('Theme selector exposes the default Hello Kitty theme', await page.locator('#themeSelect').inputValue() === 'kitty');
+  check('Approved Hello Kitty artwork finishes decoding', (await state(page)).kittyReady);
   check('Camera permission is requested once automatically on page entry', await page.evaluate(() => window.__mediaCalls === 1));
   check('Denied automatic camera permission has a recovery message', /quyền|cho phép|từ chối/i.test(await page.locator('#cameraStatus').textContent()));
   check('No detector assets loaded after camera permission denial', !requests.some(value => /face-tracking/.test(value)));
@@ -72,15 +80,32 @@ async function baseChecks(browser) {
   check('Pupil control still works while paused', (await state(page)).pupil > frozen.pupil);
   await page.keyboard.press('r');
   if ((await state(page)).glitch) await page.keyboard.press('g');
+  const kittyPixels = await checksum(page);
+  await selectTheme(page, 'woman');
+  check('Woman portrait remains selectable', (await state(page)).faceMode && (await state(page)).theme === 'woman');
+  check('Woman portrait visibly differs from the Hello Kitty theme', await checksum(page) !== kittyPixels);
+  await shot(page, 'woman-desktop.png');
+  await selectTheme(page, 'kitty');
   await page.locator('#faceButton').click();
-  check('Default portrait can switch to the original single eye', !(await state(page)).faceMode);
+  check('Default Hello Kitty theme can switch to the original single eye', !(await state(page)).faceMode && (await state(page)).theme === 'eye');
   await shot(page, 'eye-desktop.png');
   const eyePixels = await checksum(page);
   await page.locator('#faceButton').click();
-  check('Horror portrait mode toggles on', (await state(page)).faceMode);
+  check('Face toggle restores the previously selected Hello Kitty theme', (await state(page)).faceMode && (await state(page)).theme === 'kitty');
   check('Face mode updates button ARIA', await page.locator('#faceButton').getAttribute('aria-pressed') === 'true');
   check('Full face actually changes the rendered canvas', await checksum(page) !== eyePixels);
   await shot(page, 'desktop.png');
+  await selectTheme(page, 'woman');
+  await focusArt(page);
+  await page.keyboard.press('m');
+  await page.keyboard.press('m');
+  check('Keyboard M restores the last selected woman portrait', (await state(page)).theme === 'woman');
+  await selectTheme(page, 'kitty');
+  await page.locator('#themeSelect').focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Tab');
+  check('Native keyboard theme selection is not stolen by gaze shortcuts', (await state(page)).theme === 'woman');
+  await selectTheme(page, 'kitty');
   const downloadPending = page.waitForEvent('download');
   await focusArt(page);
   await page.keyboard.press('p');
@@ -112,13 +137,14 @@ async function responsiveChecks(browser) {
     page.on('pageerror', error => report.javascriptErrors.push(error.message));
     await page.goto(url);
     await page.waitForFunction(() => window.crimsonEye);
+    await waitForKitty(page);
     await page.waitForFunction(() => window.crimsonEye.getState().cameraState === 'error');
     await page.locator('#stopCamera').click();
     check(`${viewport.width}px reduced motion starts paused without glitch`, (await state(page)).paused && !(await state(page)).glitch);
-    check(`${viewport.width}px portrait is shown by default`, (await state(page)).faceMode);
+    check(`${viewport.width}px Hello Kitty is shown by default`, (await state(page)).theme === 'kitty');
     const sizes = await page.evaluate(() => {
       const art = document.getElementById('eye').getBoundingClientRect();
-      const buttons = [...document.querySelectorAll('#controls button')].map(button => {
+      const buttons = [...document.querySelectorAll('#controls button,#controls select')].map(button => {
         const r = button.getBoundingClientRect(); return { width: r.width, height: r.height, top: r.top, bottom: r.bottom };
       });
       return { width: innerWidth, height: innerHeight, scrollWidth: document.documentElement.scrollWidth, art: { top: art.top, bottom: art.bottom }, buttons };
@@ -138,11 +164,14 @@ async function offlineChecks(browser) {
   page.on('pageerror', error => report.javascriptErrors.push(error.message));
   await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
   await page.waitForFunction(() => window.crimsonEye?.selfCheck().ok);
-  check('Offline file opens the portrait without requesting camera', (await state(page)).faceMode && await page.evaluate(() => window.__mediaCalls === 0));
+  await waitForKitty(page);
+  check('Offline file opens Hello Kitty artwork without requesting camera', (await state(page)).theme === 'kitty' && await page.evaluate(() => window.__mediaCalls === 0));
   await page.locator('#faceButton').click();
   check('Offline file can still switch to the original eye', !(await state(page)).faceMode);
   await page.locator('#faceButton').click();
-  check('Horror portrait and eye still work from a file while offline', (await state(page)).faceMode && await page.locator('#eye').isVisible());
+  check('Hello Kitty and eye still work from a file while offline', (await state(page)).theme === 'kitty' && await page.locator('#eye').isVisible());
+  await selectTheme(page, 'woman');
+  check('Woman portrait also remains available offline', (await state(page)).theme === 'woman');
   await context.close();
 }
 async function cameraChecks(browser) {
@@ -266,17 +295,66 @@ async function realDetectorChecks(browser) {
   check('Real detector stop releases its synthetic video track', await page.evaluate(() => window.__actualModelStream.getTracks().every(track => track.readyState === 'ended')));
   await context.close();
 }
+async function kittyGazeChecks(browser) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
+  await denyCamera(context);
+  const page = await context.newPage();
+  page.on('pageerror', error => report.javascriptErrors.push(error.message));
+  await page.goto(url);
+  await waitForKitty(page);
+  await page.waitForFunction(() => window.crimsonEye.getState().cameraState === 'error');
+  await page.locator('#stopCamera').click();
+  await focusArt(page);
+  const regions = () => page.evaluate(() => {
+    const canvas = document.getElementById('eye'), ctx = canvas.getContext('2d');
+    const region = (x, y, width, height) => {
+      const data = ctx.getImageData(Math.round(x / 1536 * canvas.width), Math.round(y / 1024 * canvas.height),
+        Math.round(width / 1536 * canvas.width), Math.round(height / 1024 * canvas.height)).data;
+      let checksum = 0, bright = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        checksum = (Math.imul(checksum, 31) + data[i] + data[i + 1] * 3 + data[i + 2] * 7) >>> 0;
+        if (Math.max(data[i], data[i + 1], data[i + 2]) > 190) bright++;
+      }
+      return { checksum, brightFraction: bright / (data.length / 4) };
+    };
+    return { empty: region(365, 475, 205, 125), alive: region(915, 440, 315, 185) };
+  });
+  await page.keyboard.press('r');
+  const center = await regions();
+  check('Missing eye socket is dark rather than a second eyeball', center.empty.brightFraction < 0.04);
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+  const right = await regions();
+  check('Surviving Hello Kitty eye visibly looks right', right.alive.checksum !== center.alive.checksum);
+  check('Empty socket remains dark during rightward gaze', right.empty.brightFraction < 0.04);
+  check('Only the surviving eye moves; empty socket pixels stay unchanged', right.empty.checksum === center.empty.checksum);
+  await shot(page, 'kitty-gaze-right.png');
+  for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowLeft');
+  const left = await regions();
+  check('Surviving Hello Kitty eye visibly changes toward the left', left.alive.checksum !== right.alive.checksum);
+  check('Empty socket remains dark during leftward gaze', left.empty.brightFraction < 0.04);
+  check('Empty socket pixels also stay unchanged when looking left', left.empty.checksum === center.empty.checksum);
+  await shot(page, 'kitty-gaze-left.png');
+  await page.keyboard.press('r');
+  const beforePupil = await regions();
+  await page.keyboard.press('+');
+  check('Pupil control visibly changes the surviving Hello Kitty eye', (await regions()).alive.checksum !== beforePupil.alive.checksum);
+  const beforeBlink = await regions();
+  await page.keyboard.press('b');
+  check('Blink visibly closes the surviving Hello Kitty eye', (await regions()).alive.checksum !== beforeBlink.alive.checksum);
+  await context.close();
+}
 async function profileChecks(browser) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   await denyCamera(context);
   const page = await context.newPage();
   await page.goto(url);
   await page.waitForFunction(() => window.crimsonEye);
+  await waitForKitty(page);
   await page.waitForFunction(() => window.crimsonEye.getState().cameraState === 'error');
   await page.locator('#stopCamera').click();
   report.rendererPerformance = {};
-  for (const mode of ['eye', 'horrorPortrait']) {
-    if ((await state(page)).faceMode !== (mode === 'horrorPortrait')) await page.locator('#faceButton').click();
+  for (const mode of ['eye', 'woman', 'kitty']) {
+    await selectTheme(page, mode);
     const samples = await page.evaluate(async () => {
       const samples = [];
       let previous = window.crimsonEye.getState().renderCount, warmup = 12;
@@ -292,7 +370,7 @@ async function profileChecks(browser) {
     });
     report.rendererPerformance[mode] = { samples: 45, medianMs: +samples[22].toFixed(2), p95Ms: +samples[42].toFixed(2), maxMs: +samples[44].toFixed(2) };
   }
-  check('Eye and horror portrait profiling completes for 45 warm frames each', Object.values(report.rendererPerformance).every(value => Number.isFinite(value.p95Ms)));
+  check('All three themes finish 45 warm render samples each', Object.values(report.rendererPerformance).length === 3 && Object.values(report.rendererPerformance).every(value => Number.isFinite(value.p95Ms)));
   await context.close();
 }
 
@@ -305,6 +383,7 @@ async function profileChecks(browser) {
     await realDetectorChecks(browser);
     await responsiveChecks(browser);
     await offlineChecks(browser);
+    await kittyGazeChecks(browser);
     await profileChecks(browser);
     check('No uncaught JavaScript errors across checked pages', report.javascriptErrors.length === 0);
   } catch (error) { report.failures.push(error.stack || String(error)); process.exitCode = 1; }

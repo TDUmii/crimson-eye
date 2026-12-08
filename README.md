@@ -1,23 +1,24 @@
 # Crimson Eye - Web + CMD
 
-Mắt ASCII 3D đen, crimson và trắng, có gân máu phân nhánh trong lòng trắng mắt. Bản Web có thêm **webcam nhìn theo người thật** và **khuôn mặt phụ nữ cười kinh dị**. Hiệu ứng mắt và khuôn mặt chạy offline trong một file HTML; webcam dùng bộ dò khuôn mặt đóng gói tại `assets/face-tracking/`.
+**Hello Kitty kinh dị** là chủ đề mặc định của bản Web: một mắt đỏ nhìn theo người thật, một hốc mắt rỗng, ria mảnh, tai bị thương và vết cào rỉ máu. Có thêm chủ đề **phụ nữ cười** và **mắt ASCII Crimson**. Cả ba chạy offline trong một file HTML; webcam dùng bộ dò khuôn mặt đóng gói tại `assets/face-tracking/`.
 
 **[Mở bản Web](https://tdumii.github.io/crimson-eye/)** · **[Tải cả hai bản](https://tdumii.github.io/crimson-eye/Crimson-Eye-All-in-One.zip)** · **[Tải bản CMD](https://github.com/TDUmii/crimson-eye/raw/refs/heads/main/Crimson-Eye-CMD.cmd)**
 
-![Bản Web 3D](assets/web-preview.png)
+![Hello Kitty kinh dị](assets/kitty-web-preview.png)
 
 ## Chạy Web
 
 Mở [web public](https://tdumii.github.io/crimson-eye/), hoặc tải repo và nhấp đúp `index.html` bằng Chrome/Edge. Không cần npm, máy chủ hoặc kết nối mạng cho bản tải về.
 
-Trang mở sẵn khuôn mặt phụ nữ cười kinh dị và yêu cầu camera ngay khi vào trên HTTPS/localhost. Nếu trình duyệt đã lưu quyền camera, camera tự mở; nếu chưa, chọn **Cho phép** trong hộp cấp quyền của trình duyệt. Trang không tự cấp hoặc thay đổi quyền camera.
+Trang mở sẵn Hello Kitty kinh dị và yêu cầu camera ngay khi vào trên HTTPS/localhost. Nếu trình duyệt đã lưu quyền camera, camera tự mở; nếu chưa, chọn **Cho phép** trong hộp cấp quyền của trình duyệt. Trang không tự cấp hoặc thay đổi quyền camera.
 
 Khi camera tắt, mắt nhìn theo chuột hoặc thao tác chạm. Nhấp vào mắt để chớp mắt. Nút điều khiển tự ẩn sau vài giây.
 
-### Webcam và khuôn mặt cười
+### Chủ đề và webcam
 
-- Camera được yêu cầu một lần khi mở trang. Bấm **Tắt webcam** để dừng, hoặc **Bật webcam** / phím `C` để thử lại nếu đã từ chối hoặc tắt camera. Mắt nhìn theo khuôn mặt lớn nhất trong khung hình. Hai đồng tử chuyển động cùng hướng; khi mất dấu người, mắt trở về giữa.
-- Khuôn mặt phụ nữ với tóc, hai mắt có mí đối xứng và nụ cười kinh dị là hình mặc định. Không có sừng. Bấm **Chỉ hiện mắt** hoặc phím `M` để về mắt đơn, rồi **Khuôn mặt cười** để trở lại. Cả hai hình dạng đều dùng được webcam.
+- Camera được yêu cầu một lần khi mở trang. Bấm **Tắt webcam** để dừng, hoặc **Bật webcam** / phím `C` để thử lại nếu đã từ chối hoặc tắt camera. Mắt nhìn theo khuôn mặt lớn nhất trong khung hình; khi mất dấu người, mắt trở về giữa.
+- Dùng danh sách **Chủ đề** để chọn **Hello Kitty kinh dị**, **Phụ nữ cười** hoặc **Mắt Crimson**. Phím `M` / nút **Chỉ hiện mắt** đổi nhanh giữa mắt đơn và khuôn mặt vừa chọn. Đổi chủ đề không ngắt webcam đang chạy.
+- Hello Kitty chỉ có **một mắt còn chuyển động**. Hốc mắt bên trái ảnh luôn rỗng; mắt bên phải ảnh nhìn theo người, đổi cỡ đồng tử và chớp mắt. Nền giữ đúng ảnh concept đã duyệt, gồm nơ đỏ, ria mảnh, một tai cụt, một tai bị cắn và vết cào. Chủ đề phụ nữ giữ hai mí đối xứng với hai đồng tử cùng hướng.
 - Bấm **Xem camera** để mở hình phản chiếu. Camera chỉ lấy video, không lấy micro, không ghi và không gửi khung hình lên máy chủ. Bộ dò MediaPipe chạy ngay trong trình duyệt, các tài nguyên đều tải từ cùng trang.
 - Bấm **Tắt webcam** để trở về chuột. Đổi sang demo, dùng phím mũi tên, đặt lại hoặc chuyển sang thẻ khác cũng tắt camera và giải phóng thiết bị. Tạm dừng giữ nguyên tranh; webcam vẫn chạy cho đến khi được tắt.
 
@@ -30,7 +31,7 @@ Webcam cần Chrome/Edge hoặc trình duyệt hỗ trợ camera và WebAssembly
 | `Space` | Tạm dừng / tiếp tục |
 | `3` | Đổi giữa chiều sâu 3D tăng cường và ánh sáng gốc |
 | `C` | Bật / tắt webcam |
-| `M` | Đổi mắt đơn / khuôn mặt cười |
+| `M` | Đổi mắt đơn / khuôn mặt vừa chọn |
 | `B` | Chớp mắt |
 | `D` | Tự chuyển động |
 | `G` | Bật / tắt glitch |
@@ -81,13 +82,15 @@ Dựa trên [Crimson ASCII Eye của larp.archive](https://github.com/Deathmetal
 
 Tham chiếu hình ảnh: [video TikTok](https://www.tiktok.com/@vsedcvntt/video/7714832863870373127). Không khẳng định từng pixel trùng bản quay; mã công khai có thể là bản sau video và shader 3D đã được nâng cấp. Khi không dùng webcam, bản Web theo dõi chuột trong trang.
 
-Khuôn mặt phụ nữ được dựng procedural bằng glyph, dùng lại renderer mắt với gân máu quay theo nhãn cầu. Camera dùng MediaPipe Tasks Vision `0.10.21` và BlazeFace short-range v1, Apache-2.0; nguồn, phiên bản và SHA-256 nằm trong [assets/face-tracking/sources.json](assets/face-tracking/sources.json), giấy phép đi kèm cùng thư mục. Không dùng CDN khi chạy.
+Hello Kitty dùng [ảnh concept đã duyệt](assets/hello-kitty-horror.png) tạo bằng ImageGen làm nền, nhúng sẵn trong HTML. Phần mắt còn lại được ánh xạ lại texture theo hướng nhìn, đồng tử và mí mắt; hốc mắt bị mất và các vết thương giữ nguyên. [Prompt tạo ảnh](docs/kitty-art-prompt.txt) được lưu kèm. Khuôn mặt phụ nữ và mắt đơn được dựng procedural bằng glyph, dùng renderer mắt với gân máu quay theo nhãn cầu.
+
+Camera dùng MediaPipe Tasks Vision `0.10.21` và BlazeFace short-range v1, Apache-2.0; nguồn, phiên bản và SHA-256 nằm trong [assets/face-tracking/sources.json](assets/face-tracking/sources.json), giấy phép đi kèm cùng thư mục. Không dùng CDN khi chạy.
 
 ## Kiểm tra
 
 31 kiểm tra gốc trên Chromium được lưu trong [kết quả trước đây](docs/verification.json). Kiểm tra mới cho webcam, khuôn mặt, điều khiển và màn hình nhỏ nằm trong [kết quả Web mới](docs/web-verification.json). Phạm vi webcam mô phỏng và webcam vật lý được ghi riêng; xem [lần thử camera thật trên Chrome](docs/webcam-hardware-verification.json). Không lưu ảnh từ camera trong quá trình kiểm tra.
 
-Các nguồn tính năng nằm trong `camera-tracking.js` và `hell-face.js`; HTML chứa bản nhúng để vẫn mở offline trong một file. Sau khi sửa hai nguồn này, cập nhật bản HTML bằng `node tools/build-web.cjs`. Chạy kiểm tra với Playwright đã cài bằng `node tests/web-checks.cjs http://127.0.0.1:8765/`; kiểm tra vòng đời camera không cần thiết bị thật: `node --experimental-vm-modules test-camera-tracking.cjs`.
+Các nguồn tính năng nằm trong `camera-tracking.js`, `hell-face.js` và `kitty-face.js`; HTML chứa cả mã và ảnh nền nhúng để vẫn mở offline trong một file. Sau khi sửa nguồn hoặc ảnh nền, cập nhật bản HTML bằng `node tools/build-web.cjs`. Chạy kiểm tra với Playwright đã cài bằng `node tests/web-checks.cjs http://127.0.0.1:8765/`; kiểm tra vòng đời camera không cần thiết bị thật: `node --experimental-vm-modules test-camera-tracking.cjs`.
 
 Bản CMD có kiểm tra tích hợp:
 

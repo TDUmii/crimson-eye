@@ -14,6 +14,7 @@ files = {
     "docs/source-provenance.json": "source-provenance.json",
     "docs/web-verification.json": "web-verification.json",
     "docs/webcam-hardware-verification.json": "webcam-hardware-verification.json",
+    "docs/kitty-art-prompt.txt": "kitty-art-prompt.txt",
 }
 for asset in sorted((root / "assets/face-tracking").iterdir()):
     if asset.is_file():

@@ -1,4 +1,4 @@
-CRIMSON EYE - WEBCAM + KHUON MAT CUOI KINH DI / WEB + CMD
+CRIMSON EYE - HELLO KITTY KINH DI + WEBCAM / WEB + CMD
 
 HAI BẢN ALL-IN-ONE
 - crimson-eye.html: nhấp đúp để mở trong Chrome/Edge. Không cần cài đặt.
@@ -31,12 +31,16 @@ Code public có thể là phiên bản sau bản quay. Bản nâng cấp 3D cũn
 động thay đổi ánh sáng, nên không cam kết mọi pixel trùng với từng frame.
 
 BẢN WEB
-Trang mở sẵn khuôn mặt phụ nữ cười và yêu cầu camera ngay khi vào.
+Trang mở sẵn Hello Kitty kinh dị và yêu cầu camera ngay khi vào.
 Đã lưu quyền camera thì tự mở; chưa cấp quyền thì chọn Cho phép
 trong hộp hỏi của trình duyệt. Không cần quyền micro.
 C hoặc nút Bật/Tắt webcam điều khiển camera sau khi vào trang.
-M hoặc nút Chỉ hiện mắt chuyển về mắt đơn; bấm lại trở về khuôn mặt
-cười. Mí mắt đối xứng và hai đồng tử nhìn cùng hướng.
+Dùng danh sách Chủ đề để chọn Hello Kitty, Phụ nữ cười hoặc Mắt Crimson.
+M hoặc nút Chỉ hiện mắt chuyển về mắt đơn; bấm lại trở về chủ đề trước.
+Hello Kitty có một mắt nhìn theo người, một hốc mắt rỗng, ria mảnh,
+tai cụt/tai bị cắn và vết cào rỉ máu, giữ theo ảnh concept đã duyệt.
+Chỉ mắt bên phải ảnh chuyển động, đổi cỡ đồng tử và chớp mắt.
+Chủ đề phụ nữ vẫn có hai mắt nhìn cùng hướng và mí đối xứng.
 Lòng trắng mắt có gân máu phân nhánh, di chuyển theo nhãn cầu.
 Xem camera mở hình phản chiếu. Không ghi hoặc gửi ảnh lên máy chủ.
 Bộ nhận diện MediaPipe chạy trên máy, dùng tài nguyên cùng thư mục.
@@ -70,8 +74,10 @@ tab Command Prompt trong Windows Terminal.
 
 KIỂM THỬ ĐÃ CHẠY
 Kiểm tra mới: xem docs/web-verification.json trong repo.
-Webcam USB thật trên Chrome: mở 640x480, 15 fps, phát hiện khuôn mặt,
-hướng nhìn thay đổi; tắt camera kết thúc track. Không lưu khung hình.
+Webcam USB thật trên Chrome: tự mở ở 640x480, 15 fps trong chủ đề Kitty;
+tắt camera kết thúc track. Lượt này đang tìm khuôn mặt, chưa ghi nhận
+khuôn mặt trước camera. Hướng nhìn và phản ứng mắt được kiểm tra riêng
+bằng video/callback tổng hợp. Không lưu khung hình từ webcam.
 Xem docs/webcam-hardware-verification.json. Chưa thử điện thoại thật.
 Các số đo bên dưới là kết quả phiên bản trước, không phải benchmark mới.
 Web: 31 kiểm tra trên Chromium, gồm mở file trực tiếp khi tắt mạng,
@@ -90,5 +96,6 @@ Chỉ cần crimson-eye.html cho Web; chỉ cần Crimson-Eye-CMD.cmd cho CMD.
 Để dùng webcam, giữ thêm thư mục assets/face-tracking và mở qua
 HTTPS/localhost. Tính năng webcam/khuôn mặt hiện thuộc bản Web.
 Nên giữ LICENSE.txt và tài liệu này khi chia sẻ lại gói code.
+Ảnh nền Hello Kitty đã nhúng trong HTML để vẫn chạy một file offline.
 Các file reference / original-source / preview / verify là tài liệu
 phát triển và đối chiếu, không cần để chạy hai bản.

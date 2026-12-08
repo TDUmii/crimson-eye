@@ -1,22 +1,23 @@
 {
   "date": "2026-12-08",
   "entry": "Automatic start with pre-granted browser camera permission",
+  "theme": "kitty",
+  "kittyReady": true,
   "physicalCameraAttempted": true,
   "cameraOpened": true,
   "camera": {
     "width": 640,
     "height": 480,
     "frameRate": 15,
-    "status": "Đã thấy khuôn mặt. Mắt đang nhìn theo bạn."
+    "status": "Cam đang bật. Đưa khuôn mặt vào khung hình."
   },
-  "sawFace": true,
+  "sawFace": false,
   "states": [
-    "searching",
-    "tracking"
+    "searching"
   ],
   "yawRange": [
-    -0.19529435385788035,
-    0.004524160511655004
+    -0.004215495751023343,
+    0.005499652255368075
   ],
   "teardown": {
     "state": "off",
