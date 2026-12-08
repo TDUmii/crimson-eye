@@ -1,64 +1,69 @@
-/* Approved Hello Kitty artwork with one watching eye. The empty left socket
-   stays in the untouched plate; only the surviving eye is remapped. */
+/* The concept is baked to colored glyph cells at build time. Every visible
+   face cell is text; the surviving eye is the shared spherical ASCII engine. */
 (() => {
   "use strict";
-  const art=new Image(),patch=document.createElement("canvas"),pc=patch.getContext("2d");
-  const X=866,Y=414,PW=430,PH=250,CX=1046-X,CY=526-Y;
+  const data=window.CRIMSON_KITTY_CELLS;
+  const COLS=168,ROWS=74,CW=6,CH=9,W=COLS*CW,H=ROWS*CH;
   const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-  let source,output,loaded=false;
-  patch.width=PW;patch.height=PH;
-  const influence=new Float32Array(PW*PH),inside=new Uint8Array(PW*PH);
-  for(let y=0;y<PH;y++)for(let x=0;x<PW;x++) {
-    const i=y*PW+x,dx=x-CX,dy=y-CY;
-    const u=dx*.990-dy*.139,v=dx*.139+dy*.990;
-    const radius=Math.sqrt((u/190)**2+(v/91)**2);
-    const k=clamp(1-radius*radius);influence[i]=k*k*(3-2*k);
-    inside[i]=radius<.96?1:0;
+  const hash=(x,y)=>{let n=Math.imul(x+31,374761393)+Math.imul(y+71,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;};
+  const plate=document.createElement("canvas"),pc=plate.getContext("2d");
+  const deep=document.createElement("canvas"),dc=deep.getContext("2d");
+  const shallow=document.createElement("canvas"),sc=shallow.getContext("2d");
+  for(const surface of [plate,deep,shallow]) {surface.width=W*2;surface.height=H*2;}
+  for(const context of [pc,dc,sc]) {
+    context.scale(2,2);context.font='bold 9px Consolas,"Courier New",monospace';context.textBaseline="top";
   }
-  window.kittyFaceReady=new Promise((resolve,reject)=>{
-    art.onload=()=>{
-      pc.drawImage(art,X,Y,PW,PH,0,0,PW,PH);
-      source=pc.getImageData(0,0,PW,PH).data;
-      output=pc.createImageData(PW,PH);loaded=true;resolve();
-    };
-    art.onerror=()=>reject(new Error("Không tải được chủ đề Hello Kitty."));
-  });
-  art.src=window.CRIMSON_KITTY_ART||"assets/hello-kitty-horror.png";
-
-  window.renderKittyFace=(ctx,_eyeLayer,state)=>{
-    const {W=1008,H=666,yaw=0,pitch=0,pupil=1,blink=0,depth=true,glitch=false,t=0}=state;
-    ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
-    if(!loaded)return;
-    ctx.drawImage(art,0,0,W,H);
-    const gx=clamp(yaw,-.62,.62)*83,gy=clamp(pitch,-.46,.46)*70;
-    const size=clamp(pupil,.48,1.6),closed=clamp(blink),open=1-closed*.97;
-    const pulse=glitch&&(t+1.2)%6.9<.13?1:0;
-    if(Math.abs(gx)+Math.abs(gy)<.001&&Math.abs(size-1)<.001&&closed<.001&&depth&&!pulse)return;
-    const pixels=output.data,pupilR=29*size,irisR=91;
-    for(let y=0;y<PH;y++)for(let x=0;x<PW;x++) {
-      const i=y*PW+x,p=i*4,k=influence[i];
-      let sx=x-gx*k,sy=y-gy*k;
-      const dx=sx-CX,dy=sy-CY,rad=Math.hypot(dx,dy);
-      if(rad<irisR&&rad>.001) {
-        const mapped=rad<pupilR?rad*29/pupilR:29+(rad-pupilR)*(irisR-29)/(irisR-pupilR);
-        sx=CX+dx*mapped/rad;sy=CY+dy*mapped/rad;
-      }
-      if(pulse&&inside[i]&&y%27<7)sx+=Math.sin(y*1.7+t*51)*5;
-      sx=clamp(sx,0,PW-1);sy=clamp(sy,0,PH-1);
-      const x0=sx|0,y0=sy|0,x1=Math.min(x0+1,PW-1),y1=Math.min(y0+1,PH-1);
-      const a=(y0*PW+x0)*4,b=(y0*PW+x1)*4,c=(y1*PW+x0)*4,d=(y1*PW+x1)*4;
-      const fx=sx-x0,fy=sy-y0;
-      const vertical=(y-CY)+(x-CX)*.14;
-      const lid=inside[i]?clamp((Math.abs(vertical)-72*open)/5)*closed:0;
-      const light=depth?1:1+k*.12;
-      for(let channel=0;channel<3;channel++) {
-        const top=source[a+channel]*(1-fx)+source[b+channel]*fx;
-        const bottom=source[c+channel]*(1-fx)+source[d+channel]*fx;
-        pixels[p+channel]=(top*(1-fy)+bottom*fy)*light*(1-lid*.98);
-      }
-      pixels[p+3]=255;
+  const left={x:302,y:339,rx:133,ry:91,angle:.18};
+  const right={x:686,y:342,rx:132,ry:63,angle:-.139};
+  function radius(x,y,eye) {
+    const dx=x-eye.x,dy=y-eye.y,c=Math.cos(eye.angle),s=Math.sin(eye.angle);
+    return Math.hypot((dx*c+dy*s)/eye.rx,(-dx*s+dy*c)/eye.ry);
+  }
+  function build() {
+    if(!data||data.columns!==COLS||data.rows!==ROWS||data.cells.length!==COLS*ROWS*4)throw new Error("Dữ liệu glyph Hello Kitty không hợp lệ.");
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) {
+      const p=(r*COLS+c)*4,x=(c+.5)*CW,y=(r+.5)*CH;
+      if(radius(x,y,right)<1.035||radius(x,y,left)<1.025)continue;
+      const char=data.ramp[data.cells[p]];
+      if(!char||char===" ")continue;
+      pc.fillStyle=`rgb(${data.cells[p+1]},${data.cells[p+2]},${data.cells[p+3]})`;
+      pc.fillText(char,c*CW,r*CH+.1);
     }
-    pc.putImageData(output,0,0);
-    ctx.drawImage(patch,X/art.width*W,Y/art.height*H,PW/art.width*W,PH/art.height*H);
+    for(const [context,depth] of [[dc,true],[sc,false]]) {
+      for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) {
+        const x=(c+.5)*CW,y=(r+.5)*CH,rad=radius(x,y,left);
+        if(rad>1.075)continue;
+        // An offset inner vanishing point reveals a steep concave wall; no
+        // highlight, texture, or pupil is allowed on the bottomless center.
+        const inner=Math.hypot((x-left.x-13)/left.rx,(y-left.y-10)/left.ry);
+        const angle=Math.atan2((y-left.y)/left.ry,(x-left.x)/left.rx);
+        const rough=.79+.21*hash(c,r),light=.46+.54*clamp(.5-.5*Math.cos(angle+.5));
+        const lip=Math.exp(-(((rad-.995)/.033)**2));
+        const wall=clamp((inner-.50)/.50)**(depth?1.8:.7)*clamp((1.03-rad)/.07);
+        const folds=(.70+.30*Math.sin(angle*11+Math.log(Math.max(.12,inner))*12)**2);
+        const value=clamp(lip*.60+wall*(depth?.55:.75)*light*rough*folds);
+        if(value<.014||inner<(depth?.51:.35))continue;
+        const glyph=data.ramp[clamp(Math.round(value*(data.ramp.length-1)*1.5),1,data.ramp.length-1)];
+        context.fillStyle=`rgb(${Math.round(value*240)},${Math.round(value*32)},${Math.round(value*44)})`;
+        context.fillText(glyph,c*CW,r*CH+.1);
+      }
+    }
+  }
+  window.kittyFaceReady=Promise.resolve().then(build);
+  window.renderKittyFace=(ctx,eyeLayer,state)=>{
+    const {W:width=W,H:height=H,depth=true}=state;
+    ctx.save();ctx.scale(width/W,height/H);ctx.imageSmoothingEnabled=false;
+    ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+    ctx.drawImage(plate,0,0,W,H);
+    ctx.drawImage(depth?deep:shallow,0,0,W,H);
+    // The old engine supplies the eyeball, iris, pupil, veins, lid and corneal
+    // parallax. Correct its fixed diagonal before fitting the reference socket.
+    ctx.save();ctx.translate(right.x,right.y);ctx.rotate(right.angle);
+    ctx.beginPath();ctx.ellipse(0,0,right.rx,right.ry,0,0,Math.PI*2);ctx.clip();
+    ctx.rotate(-Math.atan2(.20,.97));
+    ctx.drawImage(eyeLayer,0,0,eyeLayer.width,eyeLayer.height,-180,-119,360,238);
+    ctx.restore();
+    ctx.restore();
   };
+  window.crimsonKittyInfo={columns:COLS,rows:ROWS,faceSource:"glyph-cells",eyeSource:"shared-spherical-ascii",rasterDraws:0};
 })();

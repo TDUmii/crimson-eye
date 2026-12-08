@@ -15,7 +15,7 @@ const review = path.join(root, '.impeccable/review');
 fs.mkdirSync(review, { recursive: true });
 const report = {
   date: '2026-12-08', url,
-  visualScope: 'Default Hello Kitty horror theme matching the approved concept: one watching eye, one empty socket, thin whiskers, damaged ears and crimson claw scratches. Woman portrait and original eye remain selectable; camera starts automatically on visible HTTPS/localhost entry.',
+  visualScope: 'Default Hello Kitty built from real 168 x 74 ASCII glyphs using the concept only as reference. The surviving eye reuses the original spherical ASCII eye renderer; the empty socket has recessed walls and a black bottomless center. Woman and original eye remain selectable; camera starts on visible HTTPS/localhost entry.',
   checks: [], failures: [], javascriptErrors: [], screenshots: [],
   webcamEvidence: 'Synthetic canvas video with stub detector callbacks for lifecycle checks, plus the real bundled MediaPipe model on blank synthetic video. No physical webcam claim in this report.',
   physicalWebcamReport: 'webcam-hardware-verification.json'
@@ -51,18 +51,41 @@ async function denyCamera(context) {
 async function baseChecks(browser) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
   await denyCamera(context);
+  await context.addInitScript(() => {
+    window.__canvasEvidence = { imageDraws: 0, canvasDraws: 0, textDraws: 0 };
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (source, ...args) {
+      if (source instanceof HTMLImageElement || (typeof ImageBitmap !== 'undefined' && source instanceof ImageBitmap)) window.__canvasEvidence.imageDraws++;
+      if (source instanceof HTMLCanvasElement) window.__canvasEvidence.canvasDraws++;
+      return draw.call(this, source, ...args);
+    };
+    const fill = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (...args) {
+      window.__canvasEvidence.textDraws++;
+      return fill.apply(this, args);
+    };
+  });
   const page = await context.newPage();
   const requests = [];
   page.on('request', request => requests.push(request.url()));
   page.on('pageerror', error => report.javascriptErrors.push(error.message));
-  await page.goto(url);
+  const response = await page.goto(url);
+  const html = await response.text();
   await page.waitForFunction(() => window.crimsonEye?.selfCheck().ok);
   await waitForKitty(page);
   await page.waitForFunction(() => window.crimsonEye.getState().cameraState === 'error');
   check('Original 168 x 74 eye renderer is healthy', (await state(page)).glyphs === 12432);
   check('Hello Kitty horror is the default theme', (await state(page)).theme === 'kitty' && (await state(page)).faceMode);
   check('Theme selector exposes the default Hello Kitty theme', await page.locator('#themeSelect').inputValue() === 'kitty');
-  check('Approved Hello Kitty artwork finishes decoding', (await state(page)).kittyReady);
+  check('Hello Kitty ASCII glyph cache is ready', (await state(page)).kittyReady);
+  const renderState = await state(page);
+  check('Hello Kitty uses the actual 168 x 74 ASCII grid', renderState.kittyRenderMode === 'ascii' && renderState.kittyColumns === 168 && renderState.kittyRows === 74);
+  check('Hello Kitty surviving eye shares the original spherical ASCII renderer', renderState.sharedEyeRenderer === true);
+  check('Reference PNG is not embedded as a rendered scene', !html.includes('data:image/png') && !html.includes('CRIMSON_KITTY_ART'));
+  const canvasEvidence = await page.evaluate(() => window.__canvasEvidence);
+  check('Scene rendering uses glyph text and canvas atlases instead of image sources', canvasEvidence.textDraws > 0 && canvasEvidence.canvasDraws > 0 && canvasEvidence.imageDraws === 0);
+  check('Default ASCII scene does not request image files', !requests.some(value => /\.(?:png|jpe?g|webp)(?:[?#]|$)/i.test(value)));
+  report.asciiEvidence = { ...canvasEvidence, columns: renderState.kittyColumns, rows: renderState.kittyRows, sharedEyeRenderer: renderState.sharedEyeRenderer, embeddedRasterScene: false };
   check('Camera permission is requested once automatically on page entry', await page.evaluate(() => window.__mediaCalls === 1));
   check('Denied automatic camera permission has a recovery message', /quyền|cho phép|từ chối/i.test(await page.locator('#cameraStatus').textContent()));
   check('No detector assets loaded after camera permission denial', !requests.some(value => /face-tracking/.test(value)));
@@ -165,7 +188,7 @@ async function offlineChecks(browser) {
   await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
   await page.waitForFunction(() => window.crimsonEye?.selfCheck().ok);
   await waitForKitty(page);
-  check('Offline file opens Hello Kitty artwork without requesting camera', (await state(page)).theme === 'kitty' && await page.evaluate(() => window.__mediaCalls === 0));
+  check('Offline file opens the Hello Kitty ASCII scene without requesting camera', (await state(page)).theme === 'kitty' && (await state(page)).kittyRenderMode === 'ascii' && await page.evaluate(() => window.__mediaCalls === 0));
   await page.locator('#faceButton').click();
   check('Offline file can still switch to the original eye', !(await state(page)).faceMode);
   await page.locator('#faceButton').click();
@@ -310,18 +333,27 @@ async function kittyGazeChecks(browser) {
     const region = (x, y, width, height) => {
       const data = ctx.getImageData(Math.round(x / 1536 * canvas.width), Math.round(y / 1024 * canvas.height),
         Math.round(width / 1536 * canvas.width), Math.round(height / 1024 * canvas.height)).data;
-      let checksum = 0, bright = 0;
+      let checksum = 0, bright = 0, luminance = 0;
       for (let i = 0; i < data.length; i += 4) {
         checksum = (Math.imul(checksum, 31) + data[i] + data[i + 1] * 3 + data[i + 2] * 7) >>> 0;
         if (Math.max(data[i], data[i + 1], data[i + 2]) > 190) bright++;
+        luminance += data[i] * 0.2126 + data[i + 1] * 0.7152 + data[i + 2] * 0.0722;
       }
-      return { checksum, brightFraction: bright / (data.length / 4) };
+      return { checksum, brightFraction: bright / (data.length / 4), meanLuminance: luminance / (data.length / 4) };
     };
-    return { empty: region(365, 475, 205, 125), alive: region(915, 440, 315, 185) };
+    return { empty: region(365, 475, 205, 125), alive: region(915, 440, 315, 185), pit: region(420, 510, 100, 75), wall: region(285, 430, 85, 160) };
   });
   await page.keyboard.press('r');
   const center = await regions();
   check('Missing eye socket is dark rather than a second eyeball', center.empty.brightFraction < 0.04);
+  check('Bottomless socket center falls to near black', center.pit.meanLuminance < 8);
+  check('Recessed socket wall is brighter than its black center', center.wall.meanLuminance > center.pit.meanLuminance + 1);
+  const depthOn = await regions();
+  await page.keyboard.press('3');
+  const depthOff = await regions();
+  check('Depth control visibly changes the shared 3D ASCII eye', depthOn.alive.checksum !== depthOff.alive.checksum);
+  await page.keyboard.press('3');
+  check('Depth control restores the same paused ASCII eye', (await regions()).alive.checksum === depthOn.alive.checksum);
   for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
   const right = await regions();
   check('Surviving Hello Kitty eye visibly looks right', right.alive.checksum !== center.alive.checksum);

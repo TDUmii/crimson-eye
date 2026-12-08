@@ -1,12 +1,17 @@
 {
   "date": "2026-12-08",
   "url": "http://127.0.0.1:8765/",
-  "visualScope": "Default Hello Kitty horror theme matching the approved concept: one watching eye, one empty socket, thin whiskers, damaged ears and crimson claw scratches. Woman portrait and original eye remain selectable; camera starts automatically on visible HTTPS/localhost entry.",
+  "visualScope": "Default Hello Kitty built from real 168 x 74 ASCII glyphs using the concept only as reference. The surviving eye reuses the original spherical ASCII eye renderer; the empty socket has recessed walls and a black bottomless center. Woman and original eye remain selectable; camera starts on visible HTTPS/localhost entry.",
   "checks": [
     "Original 168 x 74 eye renderer is healthy",
     "Hello Kitty horror is the default theme",
     "Theme selector exposes the default Hello Kitty theme",
-    "Approved Hello Kitty artwork finishes decoding",
+    "Hello Kitty ASCII glyph cache is ready",
+    "Hello Kitty uses the actual 168 x 74 ASCII grid",
+    "Hello Kitty surviving eye shares the original spherical ASCII renderer",
+    "Reference PNG is not embedded as a rendered scene",
+    "Scene rendering uses glyph text and canvas atlases instead of image sources",
+    "Default ASCII scene does not request image files",
     "Camera permission is requested once automatically on page entry",
     "Denied automatic camera permission has a recovery message",
     "No detector assets loaded after camera permission denial",
@@ -64,11 +69,15 @@
     "812px controls meet 44px touch height",
     "812px all controls fit in viewport",
     "812px artwork stays above controls",
-    "Offline file opens Hello Kitty artwork without requesting camera",
+    "Offline file opens the Hello Kitty ASCII scene without requesting camera",
     "Offline file can still switch to the original eye",
     "Hello Kitty and eye still work from a file while offline",
     "Woman portrait also remains available offline",
     "Missing eye socket is dark rather than a second eyeball",
+    "Bottomless socket center falls to near black",
+    "Recessed socket wall is brighter than its black center",
+    "Depth control visibly changes the shared 3D ASCII eye",
+    "Depth control restores the same paused ASCII eye",
     "Surviving Hello Kitty eye visibly looks right",
     "Empty socket remains dark during rightward gaze",
     "Only the surviving eye moves; empty socket pixels stay unchanged",
@@ -94,26 +103,35 @@
   "webcamEvidence": "Synthetic canvas video with stub detector callbacks for lifecycle checks, plus the real bundled MediaPipe model on blank synthetic video. No physical webcam claim in this report.",
   "physicalWebcamReport": "webcam-hardware-verification.json",
   "browser": "Chromium 153.0.8010.12 via Playwright, headless",
+  "asciiEvidence": {
+    "imageDraws": 0,
+    "canvasDraws": 186526,
+    "textDraws": 11829,
+    "columns": 168,
+    "rows": 74,
+    "sharedEyeRenderer": true,
+    "embeddedRasterScene": false
+  },
   "rendererPerformance": {
     "eye": {
       "samples": 45,
-      "medianMs": 27.8,
-      "p95Ms": 35.9,
-      "maxMs": 39.4
+      "medianMs": 25.6,
+      "p95Ms": 33,
+      "maxMs": 51.7
     },
     "woman": {
       "samples": 45,
-      "medianMs": 28.4,
-      "p95Ms": 35.8,
-      "maxMs": 37.1
+      "medianMs": 52,
+      "p95Ms": 64.7,
+      "maxMs": 84.8
     },
     "kitty": {
       "samples": 45,
-      "medianMs": 4.9,
-      "p95Ms": 6.1,
-      "maxMs": 17
+      "medianMs": 50.9,
+      "p95Ms": 60.1,
+      "maxMs": 65.9
     }
   },
-  "passed": 76,
+  "passed": 85,
   "failed": 0
 }

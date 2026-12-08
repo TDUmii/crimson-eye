@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T10:18:00.589Z",
+  "generatedAt": "2026-12-08T10:30:28.897Z",
   "title": "Design System: Eye - Crimson",
   "extensions": {
     "motion": [
@@ -25,7 +25,7 @@
     {
       "name": "Theme Selector",
       "kind": "input",
-      "description": "Accessible native 44px selector for the default Kitty portrait, retained woman, and single eye; keeps native keyboard interaction.",
+      "description": "Accessible native 44px selector for the default real ASCII Kitty portrait, retained woman, and single eye; keeps native keyboard interaction.",
       "html": "<label class=\"ds-theme-picker\" for=\"ds-theme\"><span class=\"ds-sr\">Chủ đề</span><select class=\"ds-theme-select\" id=\"ds-theme\" title=\"Chủ đề\"><option value=\"kitty\" selected>Hello Kitty kinh dị</option><option value=\"woman\">Phụ nữ cười</option><option value=\"eye\">Mắt Crimson</option></select></label>",
       "css": ".ds-theme-picker { display:flex; align-items:stretch; } .ds-sr { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; } .ds-theme-select { min-height:44px; max-width:100%; padding:6px 28px 6px 12px; border:1px solid #a5485c; border-radius:3px; background:#100c0e; color:#e2d9d8; font:13px/1.5 Consolas,\"Courier New\",monospace; cursor:pointer; } .ds-theme-select:focus-visible { outline:2px solid #ec8b9e; outline-offset:3px; }"
     },
@@ -67,12 +67,12 @@
   ],
   "narrative": {
     "northStar": "The Crimson Glyph Portrait",
-    "overview": "A black field holds off-white and crimson glyph imagery, led by the approved Hello Kitty horror portrait. The smiling woman and single eye remain selectable. Keep the artwork dominant and the Vietnamese controls quiet.",
+    "overview": "A black field holds real off-white and crimson ASCII glyphs, led by the Hello Kitty horror portrait with one spherical watching eye and a bottomless empty socket. The smiling woman and single eye remain selectable. Keep the artwork dominant and the Vietnamese controls quiet.",
     "dos": [
-      "Do preserve the approved Kitty plate, procedural glyph texture of the other themes, readable controls, coherent gaze, and clearly visible camera state."
+      "Do preserve real ASCII glyph rendering, Kitty's reference silhouette, the original spherical watching eye, bottomless socket depth, readable controls, and clearly visible camera state."
     ],
     "donts": [
-      "Don't fill Kitty's empty left socket, animate the full plate, replace the retained woman silhouette, add unrelated illustration styles, or bypass the browser's camera permission."
+      "Don't fill Kitty's empty left socket, use the reference image as a runtime backdrop or warp, animate the whole face, replace the retained woman silhouette, or bypass the browser's camera permission."
     ]
   }
 }
