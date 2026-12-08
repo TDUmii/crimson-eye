@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Mắt ASCII 3D crimson, dựng trực tiếp bằng code. Một file, chạy offline.">
+<meta name="description" content="Mắt ASCII 3D có gân máu và khuôn mặt phụ nữ cười kinh dị. Bật webcam để đôi mắt nhìn theo bạn, xử lý ngay trên máy.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b82243' d='M1 16Q16-3 31 16Q16 35 1 16Z'/%3E%3Ccircle cx='16' cy='16' r='7' fill='black'/%3E%3C/svg%3E">
 <title>Eye - Crimson</title>
 <!--
@@ -37,21 +37,33 @@ SOFTWARE.
 <style>
   :root { color-scheme:dark; font:13px/1.5 Consolas,"Courier New",monospace; background:#020203; color:#e2d9d8; }
   * { box-sizing:border-box; }
-  body { margin:0; min-height:100svh; padding-bottom:64px; display:grid; place-items:center; }
-  main { width:min(100%,1200px,calc((100svh - 88px) * 1.5135135)); position:relative; }
+  body { margin:0; min-height:100svh; padding-bottom:120px; display:grid; place-items:center; }
+  main { width:min(100%,1200px,calc((100svh - 144px) * 1.5135135)); position:relative; }
   canvas { width:100%; height:auto; aspect-ratio:1008/666; display:block; touch-action:manipulation; background:#020203; }
-  canvas:focus-visible, button:focus-visible { outline:2px solid #ec8b9e; outline-offset:3px; }
+  canvas:focus-visible, button:focus-visible, summary:focus-visible { outline:2px solid #ec8b9e; outline-offset:3px; }
   #controls { position:fixed; left:16px; right:16px; bottom:max(12px,env(safe-area-inset-bottom)); display:flex; justify-content:center; flex-wrap:wrap; gap:8px; transition:opacity .2s; }
   #controls[data-hidden="true"] { opacity:0; pointer-events:none; }
   #controls:focus-within { opacity:1; pointer-events:auto; }
   button { min-height:44px; padding:6px 12px; border:1px solid #46232b; border-radius:3px; background:#100c0e; color:#e2d9d8; font:inherit; cursor:pointer; }
   button:hover,button[aria-pressed="true"] { background:#39101d; border-color:#a5485c; }
   button:active { background:#621c30; }
+  #cameraButton { border-color:#a5485c; }
+  #cameraButton[aria-pressed="true"] { color:#ffdce3; }
+  #cameraPanel { position:fixed; right:16px; top:16px; width:210px; padding:10px; background:#100c0ef5; border:1px solid #62303e; z-index:1; }
+  #cameraPanel[hidden] { display:none; }
+  .camera-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  #stopCamera { padding:2px 10px; }
+  #cameraStatus { margin:8px 0; color:#f0abb8; font-size:12px; }
+  #cameraPanel summary { cursor:pointer; min-height:32px; padding:4px 0; }
+  #cameraVideo { width:100%; aspect-ratio:4/3; display:block; object-fit:cover; transform:scaleX(-1); background:#020203; margin-top:6px; }
+  .privacy { margin:6px 0 0; font-size:11px; color:#cbb9be; }
+  ::selection { background:#6b2135; color:#fff1f4; }
   #help { position:fixed; left:50%; top:16px; transform:translateX(-50%); width:min(570px,calc(100% - 32px)); padding:14px 18px; background:#110d10f5; border:1px solid #62303e; z-index:2; }
   #help p { margin:5px 0; } #help strong { color:#f0abb8; } #help[hidden] { display:none; }
-  #message { position:fixed; left:16px; top:12px; color:#d3bfc3; pointer-events:none; }
+  #message { position:fixed; left:16px; top:12px; max-width:min(530px,calc(100% - 32px)); color:#d3bfc3; pointer-events:none; }
   .sr { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-  @media(max-width:600px) { body { padding-bottom:120px; } main { width:min(100%,calc((100svh - 144px) * 1.5135135)); } button { min-height:44px; font-size:12px; padding:6px 9px; } #controls { left:8px;right:8px;gap:6px; } }
+  @media(max-width:600px) { body { padding-bottom:174px; } main { width:min(100%,calc((100svh - 198px) * 1.5135135)); } button { min-height:44px; font-size:12px; padding:6px 9px; } #controls { left:8px;right:8px;gap:6px; } #cameraPanel { right:8px;top:8px;width:170px;padding:8px; } #cameraPanel summary { font-size:12px; } }
+  @media(max-height:500px) and (min-width:601px) { body { padding-bottom:112px; } main { width:min(100%,calc((100svh - 128px) * 1.5135135)); } #cameraPanel { width:180px; } }
   @media(prefers-reduced-motion:reduce) { #controls { transition:none; } }
 </style>
 <main aria-label="Eye - Crimson">
@@ -61,13 +73,23 @@ SOFTWARE.
 <div id="help" hidden>
   <p><strong>EYE - CRIMSON / 168 × 74 GLYPHS</strong></p>
   <p>Di chuyển chuột hoặc chạm vào tranh để đổi hướng nhìn. Nhấp để chớp mắt.</p>
+  <p><strong>C</strong> bật/tắt webcam. Cho phép camera để mắt nhìn theo khuôn mặt lớn nhất trong hình. Không cần micro; hình ảnh chỉ được xử lý trên máy.</p>
+  <p><strong>M</strong> đổi giữa mắt đơn và khuôn mặt phụ nữ cười kinh dị. Hai mắt có gân máu và cùng nhìn theo bạn.</p>
   <p><strong>Space</strong> tạm dừng · <strong>D</strong> tự chuyển động · <strong>G</strong> glitch · <strong>B</strong> chớp mắt</p>
   <p><strong>↑ ↓ ← →</strong> hướng nhìn · <strong>+ / -</strong> cỡ đồng tử · <strong>R</strong> đặt lại</p>
   <p><strong>3</strong> đổi chiều sâu 3D. Khi bật: bóng nhãn cầu, viền iris sâu, phản chiếu giác mạc và parallax rõ hơn.</p>
   <p><strong>F</strong> toàn màn hình · <strong>P</strong> lưu PNG · <strong>H</strong> trợ giúp · <strong>Esc</strong> đóng trợ giúp</p>
-  <p>Rê chuột vào tranh để mắt nhìn theo. Khi chuột rời tranh, mắt tự chuyển động. Một file offline, dựng trực tiếp bằng code.</p>
+  <p>Webcam cần HTTPS hoặc localhost. Nếu mở file trực tiếp, dùng bản Web online để bật camera. Khi tắt webcam, có thể điều khiển bằng chuột hoặc bàn phím.</p>
 </div>
+<aside id="cameraPanel" aria-label="Theo dõi bằng webcam" hidden>
+  <div class="camera-heading"><strong>Webcam</strong><button id="stopCamera" aria-label="Tắt webcam">Tắt</button></div>
+  <p id="cameraStatus" role="status" aria-live="polite">Camera đang tắt.</p>
+  <details id="cameraPreview"><summary>Xem camera</summary><video id="cameraVideo" autoplay muted playsinline aria-label="Hình webcam phản chiếu"></video></details>
+  <p class="privacy">Xử lý trên máy. Không ghi hay gửi hình ảnh.</p>
+</aside>
 <nav id="controls" aria-label="Điều khiển hiệu ứng">
+  <button id="cameraButton" aria-pressed="false" aria-controls="cameraPanel" title="C">Bật webcam</button>
+  <button id="faceButton" aria-pressed="false" title="M">Khuôn mặt cười</button>
   <button id="pause" aria-pressed="false" title="Space">Tạm dừng</button>
   <button id="demo" aria-pressed="false" title="D">Tự chuyển động</button>
   <button id="glitch" aria-pressed="true" title="G">Glitch: bật</button>
@@ -76,12 +98,316 @@ SOFTWARE.
   <button id="helpButton" aria-expanded="false" aria-controls="help" title="H">Trợ giúp</button>
 </nav>
 <div id="message" role="status" aria-live="polite"></div>
+<!-- CRIMSON_FEATURE_MODULES_START -->
+<script>
+/* Crimson Eye webcam gaze. Camera frames stay in this browser; no recording or upload.
+   const tracker = new CrimsonCameraTracker({onTarget: (x,y) => {}, onState: (state,message) => {}});
+   await tracker.start(videoElement); tracker.stop(); */
+"use strict";
+(() => {
+  const clamp = value => Math.max(-1, Math.min(1, value));
+  class CrimsonCameraTracker {
+    constructor({onTarget = () => {}, onState = () => {}, assetBase = "assets/face-tracking/", sensitivity = 1.6} = {}) {
+      this.onTarget = onTarget;
+      this.onState = onState;
+      this.assetBase = new URL(assetBase, document.baseURI);
+      this.sensitivity = sensitivity;
+      this.generation = 0;
+      this.state = "off";
+      this.timer = null;
+      this.stream = null;
+      this.video = null;
+      this.detector = null;
+    }
+
+    asset(name) { return new URL(name, this.assetBase).href; }
+
+    setState(state, message) {
+      if (this.state !== state) {
+        this.state = state;
+        this.onState(state, message);
+      }
+    }
+
+    async start(video) {
+      this.stop();
+      const generation = ++this.generation;
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || location.protocol === "file:") {
+        this.setState("error", "Mở trang HTTPS hoặc localhost để dùng cam. Bản mở trực tiếp từ file vẫn dùng chuột được.");
+        return false;
+      }
+      let stage = "camera";
+      try {
+        this.setState("requesting", "Đang xin quyền cam. Hãy chọn Cho phép trong trình duyệt.");
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {facingMode: "user", width: {ideal: 640}, height: {ideal: 480}, frameRate: {ideal: 15, max: 24}}
+        });
+        if (generation !== this.generation) {
+          stream.getTracks().forEach(track => track.stop());
+          return false;
+        }
+        this.stream = stream;
+        this.video = video;
+        this.onEnded = () => {
+          if (generation === this.generation) this.fail("Cam đã ngắt kết nối. Bấm Bật cam để thử lại.");
+        };
+        stream.getVideoTracks().forEach(track => track.addEventListener("ended", this.onEnded, {once: true}));
+        video.muted = true;
+        video.playsInline = true;
+        video.srcObject = stream;
+        let readyTimer;
+        try {
+          await Promise.race([video.play(), new Promise((_, reject) => {
+            readyTimer = setTimeout(() => reject(Object.assign(new Error(), {name: "CameraTimeoutError"})), 15000);
+          })]);
+        } finally { clearTimeout(readyTimer); }
+        if (generation !== this.generation) return false;
+        stage = "model";
+        this.setState("loading", "Đang nạp bộ nhận diện khuôn mặt trên máy...");
+        const {FaceDetector} = await import(this.asset("vision_bundle.mjs"));
+        if (generation !== this.generation) return false;
+        // Portable non-SIMD runtime keeps one WASM binary for all supported browsers.
+        const detector = await FaceDetector.createFromOptions({
+          wasmLoaderPath: this.asset("vision_wasm_nosimd_internal.js"),
+          wasmBinaryPath: this.asset("vision_wasm_nosimd_internal.wasm")
+        }, {
+          baseOptions: {modelAssetPath: this.asset("blaze_face_short_range.tflite"), delegate: "CPU"},
+          runningMode: "VIDEO",
+          minDetectionConfidence: 0.55,
+          minSuppressionThreshold: 0.3
+        });
+        if (generation !== this.generation) {
+          detector.close();
+          return false;
+        }
+        this.detector = detector;
+        this.lastVideoTime = -1;
+        this.lastSeen = performance.now();
+        this.lastFrame = this.lastSeen;
+        this.setState("searching", "Cam đang bật. Đưa khuôn mặt vào khung hình.");
+        this.tick(generation);
+        return this.state !== "error";
+      } catch (error) {
+        if (generation !== this.generation) return false;
+        const messages = {
+          NotAllowedError: "Chưa được cấp quyền cam. Cho phép camera trong cài đặt trang rồi bấm Bật cam.",
+          PermissionDeniedError: "Chưa được cấp quyền cam. Cho phép camera trong cài đặt trang rồi bấm Bật cam.",
+          NotFoundError: "Không tìm thấy camera. Hãy kết nối webcam rồi thử lại.",
+          DevicesNotFoundError: "Không tìm thấy camera. Hãy kết nối webcam rồi thử lại.",
+          NotReadableError: "Không mở được camera. Đóng ứng dụng khác đang dùng cam rồi thử lại.",
+          TrackStartError: "Không mở được camera. Đóng ứng dụng khác đang dùng cam rồi thử lại.",
+          CameraTimeoutError: "Camera chưa trả hình sau 15 giây. Đóng ứng dụng khác đang dùng cam rồi thử lại.",
+          SecurityError: "Trình duyệt đang chặn camera. Kiểm tra quyền của trang rồi thử lại.",
+          OverconstrainedError: "Camera không hỗ trợ cấu hình này. Thử camera khác hoặc trình duyệt Chrome/Edge."
+        };
+        this.fail(messages[error.name] || (stage === "model"
+          ? "Không nạp được bộ nhận diện. Kiểm tra thư mục assets/face-tracking và tải lại trang."
+          : "Không khởi động được camera. Kiểm tra quyền cam rồi thử lại."));
+        return false;
+      }
+    }
+
+    tick(generation) {
+      if (generation !== this.generation || !this.detector) return;
+      const video = this.video, now = performance.now();
+      try {
+        if (video.readyState >= 2 && video.videoWidth && video.videoHeight && video.currentTime !== this.lastVideoTime) {
+          this.lastFrame = now;
+          this.lastVideoTime = video.currentTime;
+          const {detections} = this.detector.detectForVideo(video, now);
+          const face = detections.map(detection => detection.boundingBox)
+            .filter(box => box && [box.originX, box.originY, box.width, box.height].every(Number.isFinite) && box.width > 0 && box.height > 0)
+            .sort((a, b) => b.width * b.height - a.width * a.height)[0];
+          if (face) {
+            this.lastSeen = now;
+            // Match the mirrored selfie preview: movement to the right looks right.
+            this.onTarget(clamp((1 - 2 * (face.originX + face.width / 2) / video.videoWidth) * this.sensitivity),
+              clamp((2 * (face.originY + face.height / 2) / video.videoHeight - 1) * this.sensitivity));
+            this.setState("tracking", "Đã thấy khuôn mặt. Mắt đang nhìn theo bạn.");
+          } else {
+            this.setState("searching", "Chưa thấy khuôn mặt. Nhìn thẳng vào cam và giữ đủ ánh sáng.");
+            if (now - this.lastSeen > 700) this.onTarget(0, 0);
+          }
+        }
+        if (now - this.lastFrame > 15000) {
+          this.fail("Camera đã ngừng trả hình. Kiểm tra kết nối hoặc đóng ứng dụng khác đang dùng cam rồi thử lại.");
+          return;
+        }
+        this.timer = setTimeout(() => this.tick(generation), 100);
+      } catch {
+        this.fail("Bộ nhận diện đã dừng. Bấm Bật cam để thử lại.");
+      }
+    }
+
+    release() {
+      ++this.generation;
+      clearTimeout(this.timer);
+      this.timer = null;
+      if (this.stream) {
+        this.stream.getVideoTracks().forEach(track => track.removeEventListener("ended", this.onEnded));
+        this.stream.getTracks().forEach(track => track.stop());
+      }
+      if (this.video) { this.video.pause(); this.video.srcObject = null; }
+      this.detector?.close();
+      this.stream = this.video = this.detector = null;
+      this.onTarget(0, 0);
+    }
+
+    fail(message) {
+      this.release();
+      this.setState("error", message);
+    }
+
+    stop() {
+      this.release();
+      this.setState("off", "Cam đã tắt.");
+    }
+  }
+  window.CrimsonCameraTracker = CrimsonCameraTracker;
+})();
+
+/* Crimson Eye: procedural ASCII horror portrait. The caller supplies the eye
+   canvas (in physical pixels); ctx and W/H use the existing logical grid. */
+(() => {
+  "use strict";
+  const COLS=168,ROWS=74,CW=6,CH=9,RAMP=" .,:;!/|\\~+-=?*#%@MW&8$",LEVELS=24;
+  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+  const hash=(x,y=0)=>{let n=Math.imul(x+71,374761393)+Math.imul(y+19,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;};
+  const atlas=document.createElement("canvas"),ac=atlas.getContext("2d");
+  atlas.width=RAMP.length*CW*2;atlas.height=LEVELS*3*CH*2;
+  ac.scale(2,2);ac.font='bold 9px Consolas,"Courier New",monospace';ac.textBaseline="top";
+  for(let group=0;group<3;group++)for(let level=0;level<LEVELS;level++) {
+    const k=(level+1)/LEVELS;
+    ac.fillStyle=group===0?`rgb(${255*k|0},${229*k|0},${221*k|0})`:group===1?`rgb(${247*k|0},${37*k|0},${61*k|0})`:`rgb(${255*k|0},${123*k|0},${130*k|0})`;
+    for(let glyph=1;glyph<RAMP.length;glyph++)ac.fillText(RAMP[glyph],glyph*CW,(group*LEVELS+level)*CH+.1);
+  }
+  function cell(ctx,c,r,brightness,group=1,seed=0) {
+    if(brightness<.06)return;
+    const density=clamp(brightness+(hash(c+seed,r)-.5)*.17);
+    const glyph=clamp(Math.floor(density*(RAMP.length-1)),1,RAMP.length-1);
+    const level=clamp(Math.floor(brightness*(LEVELS-1)),0,LEVELS-1)+group*LEVELS;
+    ctx.drawImage(atlas,glyph*CW*2,level*CH*2,CW*2,CH*2,c*CW,r*CH,CW,CH);
+  }
+  const sculpture=document.createElement("canvas"),sc=sculpture.getContext("2d");
+  sculpture.width=COLS*CW*2;sculpture.height=ROWS*CH*2;sc.scale(2,2);
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) {
+    const x=(c/(COLS-1)*2-1)*1.5135,y=r/(ROWS-1)*2-1,xx=Math.abs(x),noise=hash(c,r);
+    let value=0,group=1;
+    // A rounded crown and long, slightly disordered hair frame a human face.
+    const hairWidth=y<-.10?.88*Math.sqrt(Math.max(0,1-((y+.08)/.87)**2)):.86+.045*Math.sin(y*5.5);
+    const hairEnd=.96-.055*Math.sin(xx*47)**2;
+    if(y>-.95&&y<hairEnd&&xx<hairWidth) {
+      const sweep=xx-.11*Math.sin(y*3.7)+.025*Math.sin(y*13+x*3);
+      const strand=Math.sin(sweep*94+y*5)**14,lock=Math.sin(sweep*21+y*1.4)**6;
+      value=(.075+.20*strand+.13*lock)*(.70+.30*noise);
+      if(strand>.87&&lock>.62){value=.35+.13*noise;group=0;}
+      if(xx>hairWidth-.025){value=.16+.12*noise;group=1;}
+    }
+    const headWidth=.67*Math.sqrt(Math.max(0,1-((y-.015)/.91)**2))*(1-.23*clamp((y-.30)/.60));
+    const hairline=-.69+.17*(xx/.67)**1.6+.018*Math.sin(x*9);
+    if(y>hairline&&y<.89&&xx<headWidth) {
+      const edge=xx/headWidth,z=Math.sqrt(1-edge*edge),front=.30+.38*z;
+      const cheek=Math.exp(-(((xx-.39)/.22)**2)-((y-.13)/.27)**2);
+      const temple=Math.exp(-(((xx-.57)/.13)**2)-((y+.08)/.31)**2);
+      value=clamp(front+cheek*.12-temple*.16+(noise-.5)*.10);group=0;
+      // Soft cheek planes, arched brows and dark eyeliner keep the portrait human.
+      if(edge>.82){value*=.70;group=2;}
+      const browY=-.335-.080*Math.sin(clamp((xx-.09)/.56)*Math.PI);
+      const brow=Math.abs(y-browY);
+      if(xx>.12&&xx<.64&&brow<.027*(1-.42*clamp((xx-.42)/.22))){value=.07+.06*noise;group=1;}
+      const socket=((xx-.34)/.269)**2+((y+.17)/.135)**2;
+      if(socket<1.08){value=.025;group=1;}
+      const lashLine=-.25-.13*clamp((xx-.49)/.18);
+      if(xx>.49&&xx<.68&&Math.abs(y-lashLine)<.040&&Math.sin(xx*137+y*20)>.05){value=.018;group=1;}
+      // A narrow nose with a lit bridge and small nostrils, without a skull hollow.
+      if(y>-.22&&y<.23) {
+        const bridge=.035+.047*(y+.22)/.45;
+        if(xx<bridge){value=.52+.25*(1-xx/bridge);group=0;}
+        if(xx>bridge&&xx<bridge+.027){value*=.64;group=2;}
+        if(y>.135&&y<.19&&xx>.033&&xx<.085){value=.095;group=1;}
+      }
+      const fold=.53-.25*clamp((y-.02)/.40);
+      if(y>.03&&y<.34&&Math.abs(xx-fold)<.014){value*=.63;group=2;}
+      if(y>.76)value*=clamp((.92-y)/.16);
+      // Wisps cross the temples; no pointed ears or nonhuman crown silhouette.
+      const wisp=.61-.09*Math.sin(y*4.2)+.018*Math.sin(y*19);
+      if(y<.38&&xx>wisp){value=.10+.15*Math.sin(xx*105+y*12)**12;group=1;}
+    }
+    cell(sc,c,r,value,group);
+  }
+  function mouth(ctx,t,threat,reduced) {
+    const breath=reduced?0:Math.sin(t*.8)*.008;
+    for(let r=37;r<68;r++)for(let c=45;c<123;c++) {
+      const x=(c/(COLS-1)*2-1)*1.5135,y=r/(ROWS-1)*2-1,q=Math.abs(x)/.55;
+      if(q>1)continue;
+      const cupid=.017*Math.exp(-((q/.08)**2))-.015*Math.exp(-(((q-.16)/.10)**2));
+      const upper=.355-.18*q**1.75+cupid+breath,lower=.64-.45*q**1.6+breath;
+      const upperLip=Math.abs(y-upper),lowerLip=Math.abs(y-lower);
+      if(upperLip<.035||lowerLip<.045) {
+        cell(ctx,c,r,.65+.26*hash(c,r),lowerLip<.016&&q<.60?2:1);continue;
+      }
+      if(y<=upper||y>=lower)continue;
+      // Black mouth cavity is drawn on the same grid as the sculpture.
+      ctx.fillStyle="#030304";ctx.fillRect(c*CW,r*CH,CW,CH);
+      const index=Math.floor((x+.55)/.0733),center=-.55+(index+.5)*.0733;
+      const local=Math.abs(x-center)/.03665,irregular=hash(index,7);
+      const fang=index===3||index===11;
+      const topLength=Math.min((lower-upper)*.73,(fang?.165:.105)+irregular*.043+threat*.008);
+      const topDepth=(y-upper)/topLength;
+      const bottomLength=Math.min((lower-upper)*.36,.070+hash(index,9)*.065),bottomDepth=(lower-y)/bottomLength;
+      let tooth=0;
+      if(topDepth<1&&local<.86*(1-topDepth**2.8))tooth=.96-topDepth*.25+(hash(c,r)-.5)*.09;
+      if(bottomDepth<1&&local<.79*(1-bottomDepth**2.1))tooth=Math.max(tooth,.70-bottomDepth*.22);
+      if(tooth)cell(ctx,c,r,tooth,0);
+      else if(y>lower-.055&&q<.35)cell(ctx,c,r,.21+hash(c,r)*.10,1);
+    }
+  }
+  window.renderHellFace=(ctx,eyeLayer,state)=>{
+    const {W=1008,H=666,t=0,yaw=0,pitch=0,threat=0,reduced=false}=state;
+    ctx.save();ctx.fillStyle="#030304";ctx.fillRect(0,0,W,H);
+    const dx=yaw*9,dy=pitch*7+(reduced?0:Math.sin(t*.8)*1.2);
+    ctx.translate((W-1008)/2+dx,(H-666)/2+dy);
+    ctx.drawImage(sculpture,0,0,1008,666);
+    // Cancel the original eye's fixed diagonal before applying the bilateral
+    // lids. Keep both sprites unmirrored so their pupils follow the same gaze.
+    for(const side of [-1,1]) {
+      ctx.save();const cx=504+side*113,cy=273;
+      const inner=cx-side*84,outer=cx+side*90;
+      ctx.beginPath();ctx.moveTo(inner,cy+8);
+      ctx.bezierCurveTo(inner+side*20,cy-22,outer-side*48,cy-51,outer,cy-11);
+      ctx.bezierCurveTo(outer-side*18,cy+37,inner+side*26,cy+45,inner,cy+8);ctx.clip();
+      ctx.translate(cx,cy);ctx.rotate(-Math.atan2(.20,.97));
+      ctx.drawImage(eyeLayer,0,0,eyeLayer.width,eyeLayer.height,-112,-74,224,148);
+      ctx.restore();
+    }
+    mouth(ctx,t,threat,reduced);
+    ctx.restore();
+  };
+})();
+
+</script>
+<!-- CRIMSON_FEATURE_MODULES_END -->
 <script>
 "use strict";
 (() => {
   const COLS=168,ROWS=74,CW=6,CH=9,W=COLS*CW,H=ROWS*CH,N=COLS*ROWS,SCALE=2;
-  const canvas=document.getElementById("eye"),ctx=canvas.getContext("2d",{alpha:false});
+  const canvas=document.getElementById("eye"),displayContext=canvas.getContext("2d",{alpha:false});
+  let ctx=displayContext;
   const $=id=>document.getElementById(id),controls=$("controls"),help=$("help");
+  const eyeLayer=document.createElement("canvas");
+  let faceMode=false,cameraState="off",trackingFace=false;
+  const cameraActive=()=>!["off","error"].includes(cameraState);
+  const camera=new window.CrimsonCameraTracker({
+    onTarget(x,y) {targetX=x;targetY=y;},
+    onState(status,message) {
+      cameraState=status;trackingFace=status==="tracking";
+      $("cameraPanel").hidden=status==="off";
+      $("cameraStatus").textContent=message;
+      if(status==="requesting") {demo=false;targetX=targetY=0;}
+      updateButtons();reveal();
+    }
+  });
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
   const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
@@ -106,6 +432,31 @@ SOFTWARE.
     texture[i+1]=mix(clamp((skin-.28)*1.25),ig,mask);
     texture[i+2]=mix(clamp((skin-.26)*1.25),ib,mask);
   }
+  // Cache branching scleral vessels once; they rotate with the eyeball's UVs.
+  const bloodCanvas=document.createElement("canvas");bloodCanvas.width=bloodCanvas.height=TW;
+  const bloodContext=bloodCanvas.getContext("2d");
+  bloodContext.strokeStyle="#fff";bloodContext.lineCap="round";
+  for(let k=0;k<20;k++) {
+    const angle=k*Math.PI/10+(hash(k,41)-.5)*.17,points=[];
+    for(let j=0;j<=16;j++) {
+      const q=j/16,rad=mix(.86,.355+hash(k,43)*.055,q);
+      const a=angle+Math.sin(q*8+k*2.7)*.035+q*.10*(hash(k,45)-.5);
+      points.push([(.5+Math.cos(a)*rad)*TW,(.5+Math.sin(a)*rad)*TW]);
+    }
+    bloodContext.lineWidth=1.5+hash(k,47)*1.7;
+    bloodContext.beginPath();points.forEach(([x,y],j)=>j?bloodContext.lineTo(x,y):bloodContext.moveTo(x,y));bloodContext.stroke();
+    for(const start of [7,11]) {
+      const sign=hash(k,start)>.5?1:-1;
+      bloodContext.lineWidth=.8+hash(k,start+2)*.8;bloodContext.beginPath();bloodContext.moveTo(...points[start]);
+      for(let j=start+1;j<=16;j++) {
+        const q=(j-start)/(16-start),rad=mix(Math.hypot(points[start][0]/TW-.5,points[start][1]/TW-.5),.37+hash(k,start+4)*.06,q);
+        const a=angle+sign*q*.20+Math.sin(q*10+k)*.025;
+        bloodContext.lineTo((.5+Math.cos(a)*rad)*TW,(.5+Math.sin(a)*rad)*TW);
+      }
+      bloodContext.stroke();
+    }
+  }
+  const bloodVessels=bloodContext.getImageData(0,0,TW,TW).data;
   let sr=0,sg=0,sb=0;
   function sample(u,v) {
     const fx=clamp(u)*(TW-1),fy=clamp(v)*(TW-1),x=fx|0,y=fy|0;
@@ -145,6 +496,9 @@ SOFTWARE.
     for(let j=1;j<ramp.length;j++)ac.fillText(ramp[j],j*CW,p*CH+.1);
   }
   canvas.width=W*SCALE;canvas.height=H*SCALE;ctx.scale(SCALE,SCALE);ctx.imageSmoothingEnabled=false;
+  eyeLayer.width=W;eyeLayer.height=H;
+  const eyeLayerContext=eyeLayer.getContext("2d",{alpha:false});
+  eyeLayerContext.imageSmoothingEnabled=false;
   let t=0,prev=0,yaw=0,pitch=0,vyaw=0,vpitch=0,pupil=1,blink=0,lid=.72,threat=0;
   let paused=reduced.matches,demo=false,glitch=!reduced.matches,depth=true;
   let targetX=0,targetY=0,pupilBias=0,manualBlink=-100,manualGlitch=-100,clickPulse=0,nextBlink=4.8;
@@ -175,6 +529,7 @@ SOFTWARE.
     lid=clamp((.72-.14*clickPulse-.06*proximity)*(1-blink),0,.88);
   }
   function render() {
+    ctx=faceMode?eyeLayerContext:displayContext;
     const started=performance.now(),cy=Math.cos(-yaw),sy=Math.sin(-yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
     const pupilR=.135*pupil,outer=.34,invPupil=(1/Math.max(.48,pupil)-1)*.52;
     const beat=(t+1.2)%6.9;
@@ -198,12 +553,13 @@ SOFTWARE.
         const u=.5+x1*proj,v=.5+y2*proj,du=u-.5,dv=v-.5,rad=Math.hypot(du,dv),ang=Math.atan2(dv,du);
         const dotL=clamp(-.36*xn-.40*yn+.84*zn),lighting=depth?.24+.76*dotL:1;
         if(rad>=outer) {
-          const veins=Math.abs(Math.sin(ang*14+Math.sin(rad*22)*2.2))**9*smooth(outer,outer+.20,rad);
+          const bloodIndex=((clamp(v)*(TW-1)|0)*TW+(clamp(u)*(TW-1)|0))*4;
+          const veins=bloodVessels[bloodIndex+3]/255*smooth(outer+.008,outer+.055,rad);
           const splatter=hn(u*22,v*22,3.1),scratch=Math.abs(Math.sin(v*95+Math.cos(u*12)))>.96&&splatter>.62;
           if(splatter>.87||scratch) {er=eg=eb=.02;}
           else {
             const shade=clamp(.95-(rad-outer)*1.15-.18*(1-zn),.22,1)*lighting;
-            er=clamp(shade+veins*.40);eg=clamp(shade*(1-veins*.88));eb=clamp(shade*(1-veins*.90));
+            er=clamp(Math.max(shade,veins*.96));eg=clamp(shade*(1-veins*.97));eb=clamp(shade*(1-veins*.92));
           }
         } else if(rad<pupilR) {er=eg=eb=.007;}
         else {
@@ -271,6 +627,9 @@ SOFTWARE.
       }
       glyph(c,r,ch,pal);
     }
+    if(faceMode) {
+      window.renderHellFace(displayContext,eyeLayer,{W,H,t,yaw,pitch,blink,pupil,threat,glitch,depth,reduced:reduced.matches});
+    }
     renderCount++;lastRenderMs=performance.now()-started;
   }
   function updateRect(){artRect=canvas.getBoundingClientRect();}
@@ -282,16 +641,28 @@ SOFTWARE.
     $("glitch").textContent=glitch?"Glitch: bật":"Glitch: tắt";$("glitch").setAttribute("aria-pressed",String(glitch));
     $("depth").textContent=depth?"3D: sâu":"3D: gốc";$("depth").setAttribute("aria-pressed",String(depth));
     $("helpButton").setAttribute("aria-expanded",String(!help.hidden));
+    $("faceButton").textContent=faceMode?"Chỉ hiện mắt":"Khuôn mặt cười";
+    $("faceButton").setAttribute("aria-pressed",String(faceMode));
+    const active=cameraActive(),pending=["requesting","loading"].includes(cameraState);
+    $("cameraButton").textContent=pending?"Hủy mở webcam":active?"Tắt webcam":"Bật webcam";
+    $("cameraButton").setAttribute("aria-pressed",String(active));
+    canvas.setAttribute("aria-label",`${faceMode?"Khuôn mặt phụ nữ ASCII với mắt đỏ có gân máu và nụ cười kinh dị":"Mắt ASCII đỏ, trắng và đen với gân máu"}. ${active?"Đôi mắt nhìn theo khuôn mặt trong webcam.":"Di chuyển chuột hoặc chạm để mắt nhìn theo."} Space để tạm dừng.`);
   }
   function action(name) {
     reveal();
     if(name==="pause") {paused=!paused;prev=0;}
-    if(name==="demo")demo=!demo;
+    if(name==="demo") {if(cameraActive())camera.stop();demo=!demo;}
+    if(name==="face")faceMode=!faceMode;
+    if(name==="camera") {
+      if(cameraActive())camera.stop();
+      else {demo=false;camera.start($("cameraVideo"));}
+    }
     if(name==="depth")depth=!depth;
     if(name==="glitch"){glitch=!glitch;manualGlitch=t;}
     if(name==="blink"){manualBlink=t;clickPulse=1;manualGlitch=t;if(paused){blink=.90;lid=.07;}}
     if(name==="help")help.hidden=!help.hidden;
     if(name==="reset") {
+      camera.stop();
       targetX=targetY=pupilBias=0;demo=false;glitch=!reduced.matches;depth=true;manualGlitch=manualBlink=-100;
       blink=0;lid=.72;pupil=1;yaw=pitch=vyaw=vpitch=clickPulse=0;nextBlink=t+4.8;
     }
@@ -301,31 +672,34 @@ SOFTWARE.
       else $("message").textContent="Có thể dùng F11 để mở toàn màn hình.";
     }
     if(name==="png")canvas.toBlob(blob=>{
-      if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="crimson-eye.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=faceMode?"crimson-hell-face.png":"crimson-eye.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     },"image/png");
-    if(paused||name==="depth")render();
+    if(paused||name==="depth"||name==="face")render();
     updateButtons();
   }
   ["pause","demo","glitch","depth","full"].forEach(id=>$(id).addEventListener("click",()=>action(id)));
   $("helpButton").addEventListener("click",()=>action("help"));
+  $("faceButton").addEventListener("click",()=>action("face"));
+  $("cameraButton").addEventListener("click",()=>action("camera"));
+  $("stopCamera").addEventListener("click",()=>camera.stop());
   function aim(e) {
     targetX=clamp((e.clientX-artRect.left)/artRect.width*2-1,-1,1);
     targetY=clamp((e.clientY-artRect.top)/artRect.height*2-1,-1,1);
   }
   addEventListener("pointermove",e=>{
-    reveal();if(e.target.closest("button,#help"))return;
+    reveal();if(cameraActive()||e.target.closest("button,#help,#cameraPanel"))return;
     if(e.clientX<artRect.left||e.clientX>artRect.right||e.clientY<artRect.top||e.clientY>artRect.bottom)return;
     aim(e);if(demo){demo=false;updateButtons();}
   },{passive:true});
-  canvas.addEventListener("pointerleave",()=>{if(!paused&&!reduced.matches){demo=true;updateButtons();}});
-  canvas.addEventListener("pointerdown",e=>{aim(e);demo=false;action("blink");});
+  canvas.addEventListener("pointerleave",()=>{if(!cameraActive()&&!paused&&!reduced.matches){demo=true;updateButtons();}});
+  canvas.addEventListener("pointerdown",e=>{if(!cameraActive()){aim(e);demo=false;}action("blink");});
   addEventListener("keydown",e=>{
     if(e.ctrlKey||e.metaKey||e.altKey)return;
-    if(e.target.tagName==="BUTTON"&&(e.code==="Space"||e.key==="Enter"))return;
-    const actions={Space:"pause",KeyD:"demo",KeyG:"glitch",KeyB:"blink",KeyH:"help",KeyF:"full",KeyP:"png",KeyR:"reset",Digit3:"depth",Numpad3:"depth"};
+    if(["BUTTON","SUMMARY"].includes(e.target.tagName)&&(e.code==="Space"||e.key==="Enter"))return;
+    const actions={Space:"pause",KeyD:"demo",KeyG:"glitch",KeyB:"blink",KeyH:"help",KeyF:"full",KeyP:"png",KeyR:"reset",KeyM:"face",KeyC:"camera",Digit3:"depth",Numpad3:"depth"};
     if(actions[e.code]){e.preventDefault();action(actions[e.code]);}
     if(e.code.startsWith("Arrow")) {
-      e.preventDefault();demo=false;reveal();
+      e.preventDefault();if(cameraActive())camera.stop();demo=false;reveal();
       if(e.code==="ArrowLeft")targetX=clamp(targetX-.2,-1,1);if(e.code==="ArrowRight")targetX=clamp(targetX+.2,-1,1);
       if(e.code==="ArrowUp")targetY=clamp(targetY-.2,-1,1);if(e.code==="ArrowDown")targetY=clamp(targetY+.2,-1,1);
       if(paused){yaw=targetX*.56;pitch=targetY*.44;vyaw=vpitch=0;render();}updateButtons();
@@ -337,17 +711,18 @@ SOFTWARE.
     }
     if(e.key==="Escape"){help.hidden=true;updateButtons();}
   });
-  document.addEventListener("visibilitychange",()=>{prev=0;});
+  document.addEventListener("visibilitychange",()=>{prev=0;if(document.hidden&&cameraActive())camera.stop();});
+  addEventListener("pagehide",()=>camera.stop());
   reduced.addEventListener("change",()=>{if(reduced.matches){paused=true;glitch=false;demo=false;updateButtons();}});
   function loop(now) {
     const dt=prev?Math.min((now-prev)/1000,.05):1/60;prev=now;
     if(!paused&&!document.hidden){t+=dt;advance(dt);render();}
-    if(now-lastPointer>3400&&help.hidden&&!controls.contains(document.activeElement))controls.dataset.hidden="true";
+    if(now-lastPointer>3400&&help.hidden&&!cameraActive()&&cameraState!=="error"&&!controls.contains(document.activeElement))controls.dataset.hidden="true";
     requestAnimationFrame(loop);
   }
   updateButtons();render();requestAnimationFrame(loop);
   window.crimsonEye={
-    getState:()=>({columns:COLS,rows:ROWS,glyphs:N,time:t,yaw,pitch,pupil,blink,paused,demo,glitch,depth,renderCount,lastRenderMs}),
+    getState:()=>({columns:COLS,rows:ROWS,glyphs:N,time:t,yaw,pitch,pupil,blink,paused,demo,glitch,depth,faceMode,cameraState,trackingFace,renderCount,lastRenderMs}),
     selfCheck:()=>{
       if(N!==12432||!Number.isFinite(lastRenderMs)||renderCount<1||texture.length!==512*512*3)throw Error("Renderer self-check failed");
       return {ok:true,glyphs:N,externalAssets:0,source:"Deathmetal-1/crimson-ascii-eye",depth};

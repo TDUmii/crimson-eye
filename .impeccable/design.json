@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T09:33:21.514Z",
+  "title": "Design System: Eye - Crimson",
+  "extensions": {
+    "motion": [
+      {
+        "name": "controls-fade",
+        "value": "opacity .2s",
+        "purpose": "Toolbar visibility; disabled when reduced motion is preferred."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "600px"
+      },
+      {
+        "name": "short-desktop",
+        "value": "(max-height:500px) and (min-width:601px)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Toolbar Button",
+      "kind": "button",
+      "description": "Quiet monospace control with a 44px target.",
+      "html": "<button class=\"ds-button\">Tạm dừng</button>",
+      "css": ".ds-button { min-height:44px; padding:6px 12px; border:1px solid #46232b; border-radius:3px; background:#100c0e; color:#e2d9d8; font:13px/1.5 Consolas,\"Courier New\",monospace; cursor:pointer; } .ds-button:hover,.ds-button[aria-pressed=\"true\"] { background:#39101d; border-color:#a5485c; } .ds-button:active { background:#621c30; } .ds-button:focus-visible { outline:2px solid #ec8b9e; outline-offset:3px; }"
+    },
+    {
+      "name": "Pressed Toggle",
+      "kind": "button",
+      "description": "Persistent selected fill and brighter border.",
+      "html": "<button class=\"ds-button\" aria-pressed=\"true\">3D: sâu</button>",
+      "css": ".ds-button { min-height:44px; padding:6px 12px; border:1px solid #46232b; border-radius:3px; background:#100c0e; color:#e2d9d8; font:13px/1.5 Consolas,\"Courier New\",monospace; cursor:pointer; } .ds-button:hover,.ds-button[aria-pressed=\"true\"] { background:#39101d; border-color:#a5485c; } .ds-button:active { background:#621c30; } .ds-button:focus-visible { outline:2px solid #ec8b9e; outline-offset:3px; }"
+    },
+    {
+      "name": "Camera Toggle",
+      "kind": "button",
+      "description": "Brighter default border marks the camera entry point.",
+      "html": "<button class=\"ds-button ds-camera\" aria-pressed=\"false\">Bật webcam</button>",
+      "css": ".ds-button { min-height:44px; padding:6px 12px; border:1px solid #46232b; border-radius:3px; background:#100c0e; color:#e2d9d8; font:13px/1.5 Consolas,\"Courier New\",monospace; cursor:pointer; } .ds-button:hover,.ds-button[aria-pressed=\"true\"] { background:#39101d; border-color:#a5485c; } .ds-button:active { background:#621c30; } .ds-button:focus-visible { outline:2px solid #ec8b9e; outline-offset:3px; } .ds-camera { border-color:#a5485c; } .ds-camera[aria-pressed=\"true\"] { color:#ffdce3; }"
+    },
+    {
+      "name": "Camera Panel",
+      "kind": "custom",
+      "description": "Local status, a stop action, privacy copy, and a collapsed preview disclosure.",
+      "html": "<aside class=\"ds-camera-panel\" aria-label=\"Theo dõi bằng webcam\"><div class=\"ds-heading\"><strong>Webcam</strong><button class=\"ds-button ds-stop\">Tắt</button></div><p class=\"ds-status\" role=\"status\">Đã thấy khuôn mặt. Mắt đang nhìn theo bạn.</p><details><summary>Xem camera</summary></details><p class=\"ds-privacy\">Xử lý trên máy. Không ghi hay gửi hình ảnh.</p></aside>",
+      "css": ".ds-button { min-height:44px; padding:6px 12px; border:1px solid #46232b; border-radius:3px; background:#100c0e; color:#e2d9d8; font:13px/1.5 Consolas,\"Courier New\",monospace; cursor:pointer; } .ds-button:hover,.ds-button[aria-pressed=\"true\"] { background:#39101d; border-color:#a5485c; } .ds-button:active { background:#621c30; } .ds-button:focus-visible { outline:2px solid #ec8b9e; outline-offset:3px; } .ds-camera-panel { width:210px; padding:10px; background:#100c0ef5; border:1px solid #62303e; color:#e2d9d8; font:13px/1.5 Consolas,\"Courier New\",monospace; } .ds-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; } .ds-stop { padding:2px 10px; } .ds-status { margin:8px 0; color:#f0abb8; font-size:12px; } .ds-camera-panel summary { cursor:pointer; min-height:32px; padding:4px 0; } .ds-camera-panel summary:focus-visible { outline:2px solid #ec8b9e; outline-offset:3px; } .ds-privacy { margin:6px 0 0; font-size:11px; color:#cbb9be; }"
+    },
+    {
+      "name": "Help Panel",
+      "kind": "custom",
+      "description": "Compact Vietnamese keyboard guidance over the artwork.",
+      "html": "<section class=\"ds-help\"><p><strong>EYE - CRIMSON / 168 × 74 GLYPHS</strong></p><p>Di chuyển chuột hoặc chạm vào tranh để đổi hướng nhìn. Nhấp để chớp mắt.</p><p><strong>Space</strong> tạm dừng · <strong>D</strong> tự chuyển động · <strong>G</strong> glitch · <strong>B</strong> chớp mắt</p></section>",
+      "css": ".ds-help { width:min(570px,calc(100% - 32px)); padding:14px 18px; background:#110d10f5; border:1px solid #62303e; color:#e2d9d8; font:13px/1.5 Consolas,\"Courier New\",monospace; } .ds-help p { margin:5px 0; } .ds-help strong { color:#f0abb8; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Crimson Glyph Portrait",
+    "overview": "A black field holds procedural off-white and crimson glyphs: one sculpted eye or a woman with long hair and an unsettling smile. Keep the artwork dominant and the Vietnamese controls quiet.",
+    "dos": [
+      "Do preserve the procedural glyph texture, readable controls, bilateral gaze, and clearly visible camera state."
+    ],
+    "donts": [
+      "Don't replace the human portrait silhouette, add unrelated illustration styles, or turn camera permission on automatically."
+    ]
+  }
+}

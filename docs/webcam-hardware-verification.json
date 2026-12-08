@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-08",
+  "physicalCameraAttempted": true,
+  "cameraOpened": true,
+  "camera": {
+    "width": 640,
+    "height": 480,
+    "frameRate": 15,
+    "status": "Đã thấy khuôn mặt. Mắt đang nhìn theo bạn."
+  },
+  "sawFace": true,
+  "states": [
+    "tracking"
+  ],
+  "yawRange": [
+    -0.08321093829957474,
+    -0.0016738866464014917
+  ],
+  "teardown": {
+    "state": "off",
+    "detached": true,
+    "trackState": "ended"
+  },
+  "errors": [],
+  "framesSaved": 0
+}

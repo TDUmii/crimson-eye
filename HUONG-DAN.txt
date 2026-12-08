@@ -1,4 +1,4 @@
-CRIMSON EYE - WEB + CMD
+CRIMSON EYE - WEBCAM + KHUON MAT CUOI KINH DI / WEB + CMD
 
 HAI BẢN ALL-IN-ONE
 - crimson-eye.html: nhấp đúp để mở trong Chrome/Edge. Không cần cài đặt.
@@ -6,6 +6,8 @@ HAI BẢN ALL-IN-ONE
   Hoặc mở CMD trong thư mục này và gõ: Crimson-Eye-CMD.cmd
 
 Cả hai bản chạy offline, không cần tải texture, npm hay Python.
+Mắt đơn và khuôn mặt phụ nữ cười kinh dị chạy offline trong file HTML.
+Webcam cần HTTPS hoặc localhost và thư mục assets/face-tracking đi kèm.
 Bản CMD dùng PowerShell 5.1 và bộ biên dịch C#/.NET có sẵn của Windows.
 Lần mở CMD đầu tiên cần vài giây để biên dịch renderer nhúng trong file.
 Không cần quyền Administrator và không thay đổi ExecutionPolicy.
@@ -29,6 +31,23 @@ Code public có thể là phiên bản sau bản quay. Bản nâng cấp 3D cũn
 động thay đổi ánh sáng, nên không cam kết mọi pixel trùng với từng frame.
 
 BẢN WEB
+Mới: C hoặc nút Bật webcam mở camera để mắt nhìn theo người thật.
+Cho phép camera khi trình duyệt hỏi. Không cần quyền micro.
+M hoặc nút Khuôn mặt cười hiện khuôn mặt phụ nữ, tóc và nụ cười
+kinh dị. Mí mắt đối xứng và hai đồng tử nhìn cùng hướng.
+Lòng trắng mắt có gân máu phân nhánh, di chuyển theo nhãn cầu.
+Xem camera mở hình phản chiếu. Không ghi hoặc gửi ảnh lên máy chủ.
+Bộ nhận diện MediaPipe chạy trên máy, dùng tài nguyên cùng thư mục.
+Tắt webcam, đổi sang demo, dùng phím mũi tên, R hoặc chuyển sang thẻ
+khác sẽ giải phóng camera. Space chỉ dừng tranh, camera vẫn bật.
+Khi chưa thấy mặt, kiểm tra ánh sáng và nhìn vào camera.
+Nếu camera bị chặn, cho phép camera trong cài đặt trang rồi thử lại.
+Mở file trực tiếp không hỗ trợ chế độ webcam. Dùng bản HTTPS:
+https://tdumii.github.io/crimson-eye/
+Hoặc nếu có Python, mở lệnh trong thư mục chứa HTML và chạy:
+python -m http.server 8765 --bind 127.0.0.1
+Sau đó mở http://127.0.0.1:8765/crimson-eye.html trong Chrome/Edge.
+
 Di chuyển chuột / chạm vào tranh để đổi hướng nhìn. Nhấn Trợ giúp để xem
 phím tắt ngay trong ứng dụng. Nút điều khiển tự ẩn sau vài giây.
 Trình duyệt chỉ theo dõi chuột trong trang, không lấy vị trí ngoài cửa sổ.
@@ -48,6 +67,11 @@ Nếu CMD cũ không hiện màu, dùng Command Prompt trên Windows 10/11 hoặ
 tab Command Prompt trong Windows Terminal.
 
 KIỂM THỬ ĐÃ CHẠY
+Kiểm tra mới: xem docs/web-verification.json trong repo.
+Webcam USB thật trên Chrome: mở 640x480, 15 fps, phát hiện khuôn mặt,
+hướng nhìn thay đổi; tắt camera kết thúc track. Không lưu khung hình.
+Xem docs/webcam-hardware-verification.json. Chưa thử điện thoại thật.
+Các số đo bên dưới là kết quả phiên bản trước, không phải benchmark mới.
 Web: 31 kiểm tra trên Chromium, gồm mở file trực tiếp khi tắt mạng,
 0 request HTTP ngoài, không lỗi JavaScript, hướng nhìn, chớp mắt,
 đồng tử, tạm dừng, demo, PNG, fullscreen, chế độ 3D, ARIA, cảm ứng mô
@@ -61,6 +85,8 @@ cửa sổ CMD riêng hoặc cảm ứng trên điện thoại thật.
 
 FILE CẦN GIỮ
 Chỉ cần crimson-eye.html cho Web; chỉ cần Crimson-Eye-CMD.cmd cho CMD.
+Để dùng webcam, giữ thêm thư mục assets/face-tracking và mở qua
+HTTPS/localhost. Tính năng webcam/khuôn mặt hiện thuộc bản Web.
 Nên giữ LICENSE.txt và tài liệu này khi chia sẻ lại gói code.
 Các file reference / original-source / preview / verify là tài liệu
 phát triển và đối chiếu, không cần để chạy hai bản.
