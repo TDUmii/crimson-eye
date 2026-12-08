@@ -15,7 +15,7 @@ const review = path.join(root, '.impeccable/review');
 fs.mkdirSync(review, { recursive: true });
 const report = {
   date: '2026-12-08', url,
-  visualScope: 'Default Hello Kitty built from real 168 x 74 ASCII glyphs using the concept only as reference. The surviving eye reuses the original spherical ASCII eye renderer; the empty socket has recessed walls and a black bottomless center. Woman and original eye remain selectable; camera starts on visible HTTPS/localhost entry.',
+  visualScope: 'Default Hello Kitty built from real 168 x 74 ASCII glyphs. Its surviving spherical eye has a saturated crimson iris and a bottomless black pupil, while local mouth/cheek glyph motion animates the face. Reduced-motion and pause keep the face still. Woman and original eye remain selectable; webcam starts on visible HTTPS/localhost entry.',
   checks: [], failures: [], javascriptErrors: [], screenshots: [],
   webcamEvidence: 'Synthetic canvas video with stub detector callbacks for lifecycle checks, plus the real bundled MediaPipe model on blank synthetic video. No physical webcam claim in this report.',
   physicalWebcamReport: 'webcam-hardware-verification.json'
@@ -345,6 +345,31 @@ async function kittyGazeChecks(browser) {
   });
   await page.keyboard.press('r');
   const center = await regions();
+  const eyeAppearance = await page.evaluate(() => {
+    const canvas = document.getElementById('eye'), ctx = canvas.getContext('2d');
+    const scaleX = canvas.width / 1008, scaleY = canvas.height / 666;
+    const cx = 686, cy = 342, width = Math.round(240 * scaleX), height = Math.round(130 * scaleY);
+    const image = ctx.getImageData(Math.round((cx - 120) * scaleX), Math.round((cy - 65) * scaleY), width, height).data;
+    let ink = 0, red = 0, white = 0, coreSamples = 0, coreMax = 0, coreLuminance = 0;
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      const dx = (x + .5) / scaleX - 120, dy = (y + .5) / scaleY - 65;
+      const p = (y * width + x) * 4, r = image[p], g = image[p + 1], b = image[p + 2];
+      // A central horizontal iris band excludes the pale sclera and lid.
+      if (Math.abs(dx) > 35 && Math.abs(dx) < 60 && Math.abs(dy) < 20 && Math.max(r, g, b) > 30) {
+        ink++;
+        if (r > g * 2.3 && r > b * 1.6) red++;
+        if (g > r * .6 && b > r * .6) white++;
+      }
+      if (Math.hypot(dx, dy) < 18) {
+        coreSamples++; coreMax = Math.max(coreMax, r, g, b);
+        coreLuminance += r * .2126 + g * .7152 + b * .0722;
+      }
+    }
+    return { irisInkPixels: ink, redFraction: red / Math.max(1, ink), whiteFraction: white / Math.max(1, ink), pupilCoreMax: coreMax, pupilCoreMeanLuminance: coreLuminance / coreSamples };
+  });
+  report.kittyEyeAppearance = eyeAppearance;
+  check('Kitty iris glyphs are strongly crimson rather than white', eyeAppearance.irisInkPixels > 100 && eyeAppearance.redFraction > .75 && eyeAppearance.whiteFraction < .15);
+  check('Kitty pupil core stays black without a bright corneal spot', eyeAppearance.pupilCoreMax <= 8 && eyeAppearance.pupilCoreMeanLuminance < 5);
   check('Missing eye socket is dark rather than a second eyeball', center.empty.brightFraction < 0.04);
   check('Bottomless socket center falls to near black', center.pit.meanLuminance < 8);
   check('Recessed socket wall is brighter than its black center', center.wall.meanLuminance > center.pit.meanLuminance + 1);
@@ -374,6 +399,48 @@ async function kittyGazeChecks(browser) {
   await page.keyboard.press('b');
   check('Blink visibly closes the surviving Hello Kitty eye', (await regions()).alive.checksum !== beforeBlink.alive.checksum);
   await context.close();
+}
+async function kittyMotionChecks(browser) {
+  async function setup(reduced) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    await denyCamera(context);
+    const page = await context.newPage();
+    page.on('pageerror', error => report.javascriptErrors.push(error.message));
+    await page.goto(url); await waitForKitty(page);
+    await page.waitForFunction(() => window.crimsonEye.getState().cameraState === 'error');
+    await page.locator('#stopCamera').click(); await focusArt(page);
+    if ((await state(page)).glitch) await page.keyboard.press('g');
+    return { context, page };
+  }
+  const mouth = page => page.evaluate(() => {
+    const canvas = document.getElementById('eye'), ctx = canvas.getContext('2d');
+    const data = ctx.getImageData(Math.round(300 / 1008 * canvas.width), Math.round(465 / 666 * canvas.height),
+      Math.round(430 / 1008 * canvas.width), Math.round(115 / 666 * canvas.height)).data;
+    let checksum = 0;
+    for (let i = 0; i < data.length; i += 4) checksum = (Math.imul(checksum, 31) + data[i] + data[i + 1] * 3 + data[i + 2] * 7) >>> 0;
+    return checksum;
+  });
+  const normal = await setup(false), page = normal.page;
+  check('Face motion runs while the glitch effect is disabled', !(await state(page)).paused && !(await state(page)).glitch);
+  const first = await mouth(page);
+  await shot(page, 'kitty-motion-a.png');
+  await page.waitForTimeout(1100);
+  const second = await mouth(page);
+  check('Mouth glyphs visibly move over time outside the eye region', second !== first);
+  await shot(page, 'kitty-motion-b.png');
+  await focusArt(page); await page.keyboard.press('Space');
+  const paused = await mouth(page), pausedTime = (await state(page)).time;
+  await page.waitForTimeout(500);
+  check('Pause freezes the face glyph animation and animation clock', await mouth(page) === paused && (await state(page)).time === pausedTime);
+  await normal.context.close();
+  const reduced = await setup(true);
+  await reduced.page.keyboard.press('Space');
+  check('Reduced-motion face can resume eye tracking without spatial face animation', !(await state(reduced.page)).paused);
+  const still = await mouth(reduced.page), before = (await state(reduced.page)).time;
+  await reduced.page.waitForTimeout(1100);
+  check('Reduced-motion keeps mouth glyph pixels still even while time advances', await mouth(reduced.page) === still && (await state(reduced.page)).time > before + .2);
+  report.kittyFaceMotion = { normalMotionWithGlitchOff: true, mouthChanged: second !== first, pauseFreezes: true, reducedMotionStillWhileResumed: true };
+  await reduced.context.close();
 }
 async function profileChecks(browser) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
@@ -416,6 +483,7 @@ async function profileChecks(browser) {
     await responsiveChecks(browser);
     await offlineChecks(browser);
     await kittyGazeChecks(browser);
+    await kittyMotionChecks(browser);
     await profileChecks(browser);
     check('No uncaught JavaScript errors across checked pages', report.javascriptErrors.length === 0);
   } catch (error) { report.failures.push(error.stack || String(error)); process.exitCode = 1; }

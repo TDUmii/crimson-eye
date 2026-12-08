@@ -42,6 +42,10 @@ chỉ tham chiếu tạo hình. Mắt bên phải dùng chung nhãn cầu 3D c�
 có xoay phối cảnh, ánh sáng, đồng tử, gân máu và chớp mắt.
 Hốc bên trái luôn rỗng, thành tối dần vào lõi đen không thấy đáy.
 Ria mảnh, tai cụt/tai bị cắn và vết cào được vẽ thành các ký tự.
+Iris Kitty đỏ đậm hơn, đồng tử đen hoàn toàn không có phản sáng.
+Miệng co giãn, khóe cười nhích lên và má co giật ngắn; Glitch cho
+một ít ký tự vết thương biến đổi. Tạm dừng đóng băng chuyển động.
+Giảm chuyển động của hệ thống giữ các ký tự mặt đứng yên.
 Chủ đề phụ nữ vẫn có hai mắt nhìn cùng hướng và mí đối xứng.
 Lòng trắng mắt có gân máu phân nhánh, di chuyển theo nhãn cầu.
 Xem camera mở hình phản chiếu. Không ghi hoặc gửi ảnh lên máy chủ.
@@ -76,10 +80,10 @@ tab Command Prompt trong Windows Terminal.
 
 KIỂM THỬ ĐÃ CHẠY
 Kiểm tra mới: xem docs/web-verification.json trong repo.
-Webcam USB thật trên Chrome: tự mở ở 640x480, 15 fps trong chủ đề Kitty;
-tắt camera kết thúc track. Lượt này đang tìm khuôn mặt, chưa ghi nhận
-khuôn mặt trước camera. Hướng nhìn và phản ứng mắt được kiểm tra riêng
-bằng video/callback tổng hợp. Không lưu khung hình từ webcam.
+Webcam USB thật trên Chrome: tự mở ở 640x480, 15 fps trong chủ đề Kitty,
+đã quan sát trạng thái tracking và hướng nhìn thay đổi khi thấy mặt.
+Tắt camera kết thúc track. Hướng nhìn và phản ứng mắt được kiểm tra
+thêm bằng video/callback tổng hợp. Không lưu khung hình từ webcam.
 Xem docs/webcam-hardware-verification.json. Chưa thử điện thoại thật.
 Các số đo bên dưới là kết quả phiên bản trước, không phải benchmark mới.
 Web: 31 kiểm tra trên Chromium, gồm mở file trực tiếp khi tắt mạng,

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T10:30:28.897Z",
+  "generatedAt": "2026-12-08T10:41:26.489Z",
   "title": "Design System: Eye - Crimson",
   "extensions": {
     "motion": [
@@ -8,6 +8,11 @@
         "name": "controls-fade",
         "value": "opacity .2s",
         "purpose": "Toolbar visibility; disabled when reduced motion is preferred."
+      },
+      {
+        "name": "kitty-local-glyphs",
+        "value": "mouth gape up to 7.5%; corner curl 3.1px; cheek twitch up to 2.4px per 5.8s cycle; sparse wound substitutions at 8Hz with glitch",
+        "purpose": "Move text-built mouth and cheek groups while keeping the head, sockets, and left pit fixed. Pause freezes time; reduced motion suppresses all face-position and wound-glyph changes even after manual resume."
       }
     ],
     "breakpoints": [
@@ -67,12 +72,12 @@
   ],
   "narrative": {
     "northStar": "The Crimson Glyph Portrait",
-    "overview": "A black field holds real off-white and crimson ASCII glyphs, led by the Hello Kitty horror portrait with one spherical watching eye and a bottomless empty socket. The smiling woman and single eye remain selectable. Keep the artwork dominant and the Vietnamese controls quiet.",
+    "overview": "A black field holds real off-white and crimson ASCII glyphs, led by the subtly animated Hello Kitty horror portrait with one crimson spherical watching eye, a pure-black pupil, and a bottomless empty socket. The smiling woman and single eye remain selectable. Keep the artwork dominant and the Vietnamese controls quiet.",
     "dos": [
-      "Do preserve real ASCII glyph rendering, Kitty's reference silhouette, the original spherical watching eye, bottomless socket depth, readable controls, and clearly visible camera state."
+      "Do preserve real ASCII glyph rendering, Kitty's reference silhouette, crimson spherical iris, pure-black pupil, bottomless socket depth, restrained local face motion, readable controls, and clearly visible camera state."
     ],
     "donts": [
-      "Don't fill Kitty's empty left socket, use the reference image as a runtime backdrop or warp, animate the whole face, replace the retained woman silhouette, or bypass the browser's camera permission."
+      "Don't put glints or glyphs in Kitty's pupil, fill its empty left socket, use the reference image as a runtime backdrop or warp, move the whole head, bypass reduced-motion safeguards, replace the retained woman silhouette, or bypass the browser's camera permission."
     ]
   }
 }

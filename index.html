@@ -79,6 +79,7 @@ SOFTWARE.
   <p><strong>C</strong> bật/tắt webcam. Mắt theo khuôn mặt lớn nhất trong hình. Không cần micro; hình ảnh chỉ được xử lý trên máy.</p>
   <p>Dùng <strong>Chủ đề</strong> để chọn Hello Kitty, phụ nữ cười hoặc mắt đơn. <strong>M</strong> đổi nhanh giữa mắt đơn và khuôn mặt vừa chọn.</p>
   <p>Hello Kitty được dựng bằng glyph ASCII. Mắt còn lại dùng nhãn cầu 3D Crimson; hốc mắt bên kia chìm vào vùng đen không thấy đáy. Ảnh demo chỉ dùng tham chiếu tạo hình.</p>
+  <p>Mặt có nhịp thở, khóe cười và co giật nhẹ. <strong>Tạm dừng</strong> đóng băng; chế độ giảm chuyển động của hệ thống giữ mặt đứng yên. <strong>Glitch</strong> điều khiển nhiễu ký tự vết thương.</p>
   <p><strong>Space</strong> tạm dừng · <strong>D</strong> tự chuyển động · <strong>G</strong> glitch · <strong>B</strong> chớp mắt</p>
   <p><strong>↑ ↓ ← →</strong> hướng nhìn · <strong>+ / -</strong> cỡ đồng tử · <strong>R</strong> đặt lại</p>
   <p><strong>3</strong> đổi chiều sâu 3D. Khi bật: bóng nhãn cầu, viền iris sâu, phản chiếu giác mạc và parallax rõ hơn.</p>
@@ -403,6 +404,8 @@ window.CRIMSON_KITTY_CELLS={"columns":168,"rows":74,"cellWidth":6,"cellHeight":9
   const plate=document.createElement("canvas"),pc=plate.getContext("2d");
   const deep=document.createElement("canvas"),dc=deep.getContext("2d");
   const shallow=document.createElement("canvas"),sc=shallow.getContext("2d");
+  const moving=[],blocks=[],glyphAtlas=document.createElement("canvas"),gc=glyphAtlas.getContext("2d");
+  const ATLAS_COLS=64,BW=CW*3,BH=CH*2;
   for(const surface of [plate,deep,shallow]) {surface.width=W*2;surface.height=H*2;}
   for(const context of [pc,dc,sc]) {
     context.scale(2,2);context.font='bold 9px Consolas,"Courier New",monospace';context.textBaseline="top";
@@ -413,6 +416,16 @@ window.CRIMSON_KITTY_CELLS={"columns":168,"rows":74,"cellWidth":6,"cellHeight":9
     const dx=x-eye.x,dy=y-eye.y,c=Math.cos(eye.angle),s=Math.sin(eye.angle);
     return Math.hypot((dx*c+dy*s)/eye.rx,(-dx*s+dy*c)/eye.ry);
   }
+  const ease=value=>{const k=clamp(value);return k*k*(3-2*k);};
+  function motionCell(c,r,p) {
+    const x=(c+.5)*CW,y=(r+.5)*CH;
+    const mouth=ease((y-430)/32)*ease((610-y)/34)*ease((x-213)/48)*ease((858-x)/48);
+    const cheek=ease((y-359)/28)*ease((461-y)/28)*ease((Math.abs(x-504)-174)/50)*ease((344-Math.abs(x-504))/42);
+    const red=data.cells[p+1]>data.cells[p+2]*1.8&&data.cells[p+1]>data.cells[p+3]*1.4;
+    const wound=red&&y>112&&y<600&&x>180&&x<875&&!(x>560&&y<274);
+    if(mouth<.005&&cheek<.005&&!wound)return null;
+    return {c,r,x:c*CW,y:r*CH,mouth,cheek,red:wound,seed:hash(c,r)};
+  }
   function build() {
     if(!data||data.columns!==COLS||data.rows!==ROWS||data.cells.length!==COLS*ROWS*4)throw new Error("Dữ liệu glyph Hello Kitty không hợp lệ.");
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) {
@@ -420,9 +433,32 @@ window.CRIMSON_KITTY_CELLS={"columns":168,"rows":74,"cellWidth":6,"cellHeight":9
       if(radius(x,y,right)<1.035||radius(x,y,left)<1.025)continue;
       const char=data.ramp[data.cells[p]];
       if(!char||char===" ")continue;
+      const animated=motionCell(c,r,p);
+      if(animated) {moving.push({...animated,p,char});continue;}
       pc.fillStyle=`rgb(${data.cells[p+1]},${data.cells[p+2]},${data.cells[p+3]})`;
       pc.fillText(char,c*CW,r*CH+.1);
     }
+    // Small 3 x 2 glyph groups keep the mouth animation cheap. Every atlas tile
+    // is built from text, while damaged red glyphs can change individually.
+    const groups=new Map();
+    for(const cell of moving) {
+      const col=Math.floor(cell.c/3),row=Math.floor(cell.r/2),key=col+","+row;
+      if(!groups.has(key))groups.set(key,{x:col*BW,y:row*BH,mouth:0,cheek:0,cells:[]});
+      const block=groups.get(key);block.cells.push(cell);block.mouth+=cell.mouth;block.cheek+=cell.cheek;
+    }
+    blocks.push(...groups.values());
+    glyphAtlas.width=ATLAS_COLS*BW*2;glyphAtlas.height=Math.ceil(blocks.length/ATLAS_COLS)*BH*2;
+    gc.scale(2,2);gc.font='bold 9px Consolas,"Courier New",monospace';gc.textBaseline="top";
+    blocks.forEach((block,i)=>{
+      block.tile=i;block.mouth/=block.cells.length;block.cheek/=block.cells.length;
+      for(const cell of block.cells) {
+        const {p,char}=cell;
+        gc.fillStyle=`rgb(${data.cells[p+1]},${data.cells[p+2]},${data.cells[p+3]})`;
+        gc.fillText(char,(i%ATLAS_COLS)*BW+cell.x-block.x,Math.floor(i/ATLAS_COLS)*BH+cell.y-block.y+.1);
+      }
+    });
+    window.crimsonKittyInfo.movingGlyphs=moving.length;
+    window.crimsonKittyInfo.movingGlyphGroups=blocks.length;
     for(const [context,depth] of [[dc,true],[sc,false]]) {
       for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) {
         const x=(c+.5)*CW,y=(r+.5)*CH,rad=radius(x,y,left);
@@ -445,10 +481,27 @@ window.CRIMSON_KITTY_CELLS={"columns":168,"rows":74,"cellWidth":6,"cellHeight":9
   }
   window.kittyFaceReady=Promise.resolve().then(build);
   window.renderKittyFace=(ctx,eyeLayer,state)=>{
-    const {W:width=W,H:height=H,depth=true}=state;
+    const {W:width=W,H:height=H,depth=true,t=0,reduced=false,glitch=false}=state;
     ctx.save();ctx.scale(width/W,height/H);ctx.imageSmoothingEnabled=false;
     ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
     ctx.drawImage(plate,0,0,W,H);
+    const breath=reduced?0:Math.sin(t*.87),gape=reduced?0:.075*(.5+.5*Math.sin(t*.83-1.1));
+    const phase=(t+1.1)%5.8,twitch=reduced||phase>.24?0:Math.sin(phase/.24*Math.PI)**3;
+    const curl=reduced?0:Math.sin(t*.53)**2,step=Math.floor(t*8);
+    ctx.font='bold 9px Consolas,"Courier New",monospace';ctx.textBaseline="top";
+    for(const block of blocks) {
+      const side=block.x<504?-1:1,corner=clamp(Math.abs(block.x-504)/280),tile=block.tile;
+      const dx=reduced?0:side*(block.mouth*breath*1.3+block.cheek*breath*.7)+block.cheek*twitch*(side>0?2.4:-.5);
+      const dy=reduced?0:block.mouth*((block.y-505)*gape-3.1*corner*curl)+block.cheek*(Math.sin(t*1.37+side)*1.2+twitch*(side<0?2.1:-.7));
+      ctx.drawImage(glyphAtlas,(tile%ATLAS_COLS)*BW*2,Math.floor(tile/ATLAS_COLS)*BH*2,BW*2,BH*2,block.x+dx,block.y+dy,BW,BH);
+      if(!reduced&&glitch)for(const cell of block.cells) {
+        if(!cell.red||hash(cell.c+step,cell.r)<=.967)continue;
+        const {p}=cell,glyph=data.ramp[1+(data.cells[p]+3+Math.floor(cell.seed*7))%(data.ramp.length-1)];
+        ctx.fillStyle="#000";ctx.fillRect(cell.x+dx,cell.y+dy,CW,CH);
+        ctx.fillStyle=`rgb(${data.cells[p+1]},${data.cells[p+2]},${data.cells[p+3]})`;
+        ctx.fillText(glyph,cell.x+dx,cell.y+dy+.1);
+      }
+    }
     ctx.drawImage(depth?deep:shallow,0,0,W,H);
     // The old engine supplies the eyeball, iris, pupil, veins, lid and corneal
     // parallax. Correct its fixed diagonal before fitting the reference socket.
@@ -459,7 +512,7 @@ window.CRIMSON_KITTY_CELLS={"columns":168,"rows":74,"cellWidth":6,"cellHeight":9
     ctx.restore();
     ctx.restore();
   };
-  window.crimsonKittyInfo={columns:COLS,rows:ROWS,faceSource:"glyph-cells",eyeSource:"shared-spherical-ascii",rasterDraws:0};
+  window.crimsonKittyInfo={columns:COLS,rows:ROWS,faceSource:"glyph-cells",eyeSource:"shared-spherical-ascii",rasterDraws:0,faceMotion:true,reducedMotionSafe:true,movingGlyphs:0};
 })();
 
 </script>
@@ -610,6 +663,7 @@ window.CRIMSON_KITTY_CELLS={"columns":168,"rows":74,"cellWidth":6,"cellHeight":9
   }
   function render() {
     ctx=faceMode?eyeLayerContext:displayContext;
+    const kitty=theme==="kitty";
     const started=performance.now(),cy=Math.cos(-yaw),sy=Math.sin(-yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
     const pupilR=.135*pupil,outer=.34,invPupil=(1/Math.max(.48,pupil)-1)*.52;
     const beat=(t+1.2)%6.9;
@@ -620,12 +674,12 @@ window.CRIMSON_KITTY_CELLS={"columns":168,"rows":74,"cellWidth":6,"cellHeight":9
       const row=2+Math.floor(hash(k+31,Math.floor(t*48))*(ROWS-4));
       rowShift[row]=Math.round((hash(k+73,Math.floor(t*43))-.5)*32*pulse);
     }
-    ctx.fillStyle="#030304";ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=kitty?"#000":"#030304";ctx.fillRect(0,0,W,H);
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) {
       const sc=(c-rowShift[r]+COLS)%COLS,i=r*COLS+sc,x=ax[i],y=ay[i],tx=tiltX[i],ty=tiltY[i],a=arch[i],absx=Math.abs(tx);
       const mid=lidShift*.38*a*openFactor,upper=corner+mid-lid*.92*a,lower=corner+mid+lid*.80*a;
       const inside=lid>.008&&ty>upper&&ty<lower&&absx<1.46;
-      let er=.02,eg=.01,eb=.015;
+      let er=.02,eg=.01,eb=.015,pupilVoid=false;
       if(inside) {
         // Inverse normal rotation, followed by perspective UV, from the original engine.
         const xn=nx[i],yn=ny[i],zn=nz[i],x1=xn*cy+zn*sy,z1=-xn*sy+zn*cy;
@@ -652,19 +706,26 @@ window.CRIMSON_KITTY_CELLS={"columns":168,"rows":74,"cellWidth":6,"cellHeight":9
           const white=clamp((refLum>.42?.88:0)+shards*.72+rim*.78);
           const fibers=.42+.58*Math.abs(Math.sin(ang*28+Math.sin(rad*25)*1.6));
           const crimson=clamp((.52+.55*sr+.38*fibers)*(1+.45*threat));
-          er=clamp(Math.max(crimson*.95,white));eg=clamp(white*.95+crimson*.12);eb=clamp(white*.96+crimson*.14);
+          if(kitty) {
+            // The reference's red iris is rebuilt in glyphs, without white
+            // shards washing out the red. Radial fibers still rotate in 3D.
+            const striation=.58+.42*fibers;
+            er=clamp(.52+.46*striation+.08*sr);eg=.010+.022*fibers;eb=.025+.040*fibers;
+          } else {
+            er=clamp(Math.max(crimson*.95,white));eg=clamp(white*.95+crimson*.12);eb=clamp(white*.96+crimson*.14);
+          }
           const limbal=rad>=outer-.032&&rad<outer+.014;
           if(limbal) {er*=.22;eg*=.06;eb*=.06;}
           if(depth) {
             // Recessed iris and pupil rim: a sloping inner annulus catches light opposite the lid.
-            const annulus=smooth(pupilR,pupilR+.025,rad);
-            const innerShadow=.31+.69*annulus;
+            const annulus=smooth(pupilR,pupilR+(kitty?.070:.025),rad);
+            const innerShadow=kitty?.045+.955*annulus:.31+.69*annulus;
             const slope=.78+.22*clamp(.5-.5*Math.cos(ang+.65));
-            const irisLight=(.43+.57*dotL)*innerShadow*slope;
+            const irisLight=(kitty?.58+.42*dotL:.43+.57*dotL)*innerShadow*slope;
             er*=irisLight;eg*=irisLight;eb*=irisLight;
             // A narrow copper-red iris collarette provides depth without a flat vector outline.
             const ring=Math.exp(-((rad-pupilR-.024)**2)/.00010)*(.5+.5*Math.sin(ang*19+rad*43));
-            er=clamp(er+.11*ring);eg=clamp(eg+.02*ring);eb=clamp(eb+.025*ring);
+            er=clamp(er+(kitty?.20:.11)*ring);eg=clamp(eg+(kitty?.003:.02)*ring);eb=clamp(eb+(kitty?.008:.025)*ring);
           }
         }
         // Wet cornea catchlights move less than the iris: actual cornea/iris parallax.
@@ -682,6 +743,8 @@ window.CRIMSON_KITTY_CELLS={"columns":168,"rows":74,"cellWidth":6,"cellHeight":9
         er=clamp(er+glint*.98);eg=clamp(eg+glint*.98);eb=clamp(eb+glint*.98);
         const shadow=smooth(0,depth?.19:.14,ty-upper)*smooth(0,.06,lower-ty);
         er*=.28+.72*shadow;eg*=.16+.84*shadow;eb*=.16+.84*shadow;
+        // No corneal highlight or surface texture can sit inside this void.
+        if(kitty&&rad<pupilR){er=eg=eb=0;pupilVoid=true;}
       } else {
         const pullSign=Math.tanh((ty-(upper+lower)*.5)*8),skinShift=(.72-lid)*.22*pullSign*pull[i];
         sample(.5+x*.34+(depth?yaw*.012:0),.5+y*.45+skinShift+(depth?pitch*.008:0));
@@ -694,6 +757,7 @@ window.CRIMSON_KITTY_CELLS={"columns":168,"rows":74,"cellWidth":6,"cellHeight":9
         const rim=Math.abs(ty-upper)<.048||Math.abs(ty-lower)<.036;
         if((lashTop||lashBottom||rim)&&absx<1.46) {er=.02;eg=.01;eb=.01;}
       }
+      if(pupilVoid)continue;
       if(pulse>.05&&rowShift[r]&&r%3===0)er=clamp(er+.4*pulse);
       const peak=Math.max(er,eg,eb),density=clamp(peak+grain[i]*.6);
       if(density<=.10)continue;
@@ -708,7 +772,7 @@ window.CRIMSON_KITTY_CELLS={"columns":168,"rows":74,"cellWidth":6,"cellHeight":9
       glyph(c,r,ch,pal);
     }
     if(theme==="kitty") {
-      window.renderKittyFace(displayContext,eyeLayer,{W,H,t,yaw,pitch,blink,pupil,threat,glitch,depth,reduced:reduced.matches});
+      window.renderKittyFace(displayContext,eyeLayer,{W,H,t,yaw,pitch,blink,pupil,threat,glitch,depth,paused,reduced:reduced.matches});
     } else if(faceMode) {
       window.renderHellFace(displayContext,eyeLayer,{W,H,t,yaw,pitch,blink,pupil,threat,glitch,depth,reduced:reduced.matches});
     }
@@ -813,7 +877,7 @@ window.CRIMSON_KITTY_CELLS={"columns":168,"rows":74,"cellWidth":6,"cellHeight":9
   }
   updateButtons();render();requestAnimationFrame(loop);
   window.crimsonEye={
-    getState:()=>({columns:COLS,rows:ROWS,glyphs:N,time:t,yaw,pitch,pupil,blink,paused,demo,glitch,depth,theme,faceMode,kittyReady,kittyRenderMode:"ascii",kittyColumns:168,kittyRows:74,sharedEyeRenderer:true,aliveEyeCount:theme==="woman"?2:1,cameraState,trackingFace,renderCount,lastRenderMs}),
+    getState:()=>({columns:COLS,rows:ROWS,glyphs:N,time:t,yaw,pitch,pupil,blink,paused,demo,glitch,depth,theme,faceMode,kittyReady,kittyRenderMode:"ascii",kittyColumns:168,kittyRows:74,sharedEyeRenderer:true,kittyIris:"crimson",kittyPupil:"black-void",faceMotion:theme==="kitty"&&!reduced.matches&&!paused,aliveEyeCount:theme==="woman"?2:1,cameraState,trackingFace,renderCount,lastRenderMs}),
     selfCheck:()=>{
       if(N!==12432||!Number.isFinite(lastRenderMs)||renderCount<1||texture.length!==512*512*3)throw Error("Renderer self-check failed");
       return {ok:true,glyphs:N,externalAssets:0,source:"Deathmetal-1/crimson-ascii-eye",depth};

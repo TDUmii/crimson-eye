@@ -1,7 +1,7 @@
 {
   "date": "2026-12-08",
   "url": "http://127.0.0.1:8765/",
-  "visualScope": "Default Hello Kitty built from real 168 x 74 ASCII glyphs using the concept only as reference. The surviving eye reuses the original spherical ASCII eye renderer; the empty socket has recessed walls and a black bottomless center. Woman and original eye remain selectable; camera starts on visible HTTPS/localhost entry.",
+  "visualScope": "Default Hello Kitty built from real 168 x 74 ASCII glyphs. Its surviving spherical eye has a saturated crimson iris and a bottomless black pupil, while local mouth/cheek glyph motion animates the face. Reduced-motion and pause keep the face still. Woman and original eye remain selectable; webcam starts on visible HTTPS/localhost entry.",
   "checks": [
     "Original 168 x 74 eye renderer is healthy",
     "Hello Kitty horror is the default theme",
@@ -73,6 +73,8 @@
     "Offline file can still switch to the original eye",
     "Hello Kitty and eye still work from a file while offline",
     "Woman portrait also remains available offline",
+    "Kitty iris glyphs are strongly crimson rather than white",
+    "Kitty pupil core stays black without a bright corneal spot",
     "Missing eye socket is dark rather than a second eyeball",
     "Bottomless socket center falls to near black",
     "Recessed socket wall is brighter than its black center",
@@ -86,6 +88,11 @@
     "Empty socket pixels also stay unchanged when looking left",
     "Pupil control visibly changes the surviving Hello Kitty eye",
     "Blink visibly closes the surviving Hello Kitty eye",
+    "Face motion runs while the glitch effect is disabled",
+    "Mouth glyphs visibly move over time outside the eye region",
+    "Pause freezes the face glyph animation and animation clock",
+    "Reduced-motion face can resume eye tracking without spatial face animation",
+    "Reduced-motion keeps mouth glyph pixels still even while time advances",
     "All three themes finish 45 warm render samples each",
     "No uncaught JavaScript errors across checked pages"
   ],
@@ -98,40 +105,55 @@
     ".impeccable\\review\\mobile.png",
     ".impeccable\\review\\mobile-landscape.png",
     ".impeccable\\review\\kitty-gaze-right.png",
-    ".impeccable\\review\\kitty-gaze-left.png"
+    ".impeccable\\review\\kitty-gaze-left.png",
+    ".impeccable\\review\\kitty-motion-a.png",
+    ".impeccable\\review\\kitty-motion-b.png"
   ],
   "webcamEvidence": "Synthetic canvas video with stub detector callbacks for lifecycle checks, plus the real bundled MediaPipe model on blank synthetic video. No physical webcam claim in this report.",
   "physicalWebcamReport": "webcam-hardware-verification.json",
   "browser": "Chromium 153.0.8010.12 via Playwright, headless",
   "asciiEvidence": {
     "imageDraws": 0,
-    "canvasDraws": 186526,
-    "textDraws": 11829,
+    "canvasDraws": 193166,
+    "textDraws": 12041,
     "columns": 168,
     "rows": 74,
     "sharedEyeRenderer": true,
     "embeddedRasterScene": false
   },
+  "kittyEyeAppearance": {
+    "irisInkPixels": 593,
+    "redFraction": 1,
+    "whiteFraction": 0,
+    "pupilCoreMax": 0,
+    "pupilCoreMeanLuminance": 0
+  },
+  "kittyFaceMotion": {
+    "normalMotionWithGlitchOff": true,
+    "mouthChanged": true,
+    "pauseFreezes": true,
+    "reducedMotionStillWhileResumed": true
+  },
   "rendererPerformance": {
     "eye": {
       "samples": 45,
-      "medianMs": 25.6,
-      "p95Ms": 33,
-      "maxMs": 51.7
+      "medianMs": 27.4,
+      "p95Ms": 31.7,
+      "maxMs": 42.6
     },
     "woman": {
       "samples": 45,
-      "medianMs": 52,
-      "p95Ms": 64.7,
-      "maxMs": 84.8
+      "medianMs": 27.6,
+      "p95Ms": 31.5,
+      "maxMs": 42.1
     },
     "kitty": {
       "samples": 45,
-      "medianMs": 50.9,
-      "p95Ms": 60.1,
-      "maxMs": 65.9
+      "medianMs": 27.5,
+      "p95Ms": 34.8,
+      "maxMs": 36.9
     }
   },
-  "passed": 85,
+  "passed": 92,
   "failed": 0
 }
