@@ -65,7 +65,7 @@
       "Do preserve the procedural glyph texture, readable controls, bilateral gaze, and clearly visible camera state."
     ],
     "donts": [
-      "Don't replace the human portrait silhouette, add unrelated illustration styles, or turn camera permission on automatically."
+      "Don't replace the human portrait silhouette, add unrelated illustration styles, or bypass the browser's camera permission."
     ]
   }
 }

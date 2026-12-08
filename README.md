@@ -10,12 +10,14 @@ Mắt ASCII 3D đen, crimson và trắng, có gân máu phân nhánh trong lòng
 
 Mở [web public](https://tdumii.github.io/crimson-eye/), hoặc tải repo và nhấp đúp `index.html` bằng Chrome/Edge. Không cần npm, máy chủ hoặc kết nối mạng cho bản tải về.
 
-Mắt nhìn theo chuột hoặc thao tác chạm. Nhấp vào mắt để chớp mắt. Nút điều khiển tự ẩn sau vài giây.
+Trang mở sẵn khuôn mặt phụ nữ cười kinh dị và yêu cầu camera ngay khi vào trên HTTPS/localhost. Nếu trình duyệt đã lưu quyền camera, camera tự mở; nếu chưa, chọn **Cho phép** trong hộp cấp quyền của trình duyệt. Trang không tự cấp hoặc thay đổi quyền camera.
+
+Khi camera tắt, mắt nhìn theo chuột hoặc thao tác chạm. Nhấp vào mắt để chớp mắt. Nút điều khiển tự ẩn sau vài giây.
 
 ### Webcam và khuôn mặt cười
 
-- Bấm **Bật webcam** hoặc phím `C`, rồi cho phép camera. Mắt nhìn theo khuôn mặt lớn nhất trong khung hình. Hai đồng tử chuyển động cùng hướng; khi mất dấu người, mắt trở về giữa.
-- Bấm **Khuôn mặt cười** hoặc phím `M` để hiện khuôn mặt phụ nữ với tóc, hai mắt có mí đối xứng và nụ cười kinh dị. Không có sừng. Bấm **Chỉ hiện mắt** để quay về mắt đơn. Cả hai hình dạng đều dùng được webcam.
+- Camera được yêu cầu một lần khi mở trang. Bấm **Tắt webcam** để dừng, hoặc **Bật webcam** / phím `C` để thử lại nếu đã từ chối hoặc tắt camera. Mắt nhìn theo khuôn mặt lớn nhất trong khung hình. Hai đồng tử chuyển động cùng hướng; khi mất dấu người, mắt trở về giữa.
+- Khuôn mặt phụ nữ với tóc, hai mắt có mí đối xứng và nụ cười kinh dị là hình mặc định. Không có sừng. Bấm **Chỉ hiện mắt** hoặc phím `M` để về mắt đơn, rồi **Khuôn mặt cười** để trở lại. Cả hai hình dạng đều dùng được webcam.
 - Bấm **Xem camera** để mở hình phản chiếu. Camera chỉ lấy video, không lấy micro, không ghi và không gửi khung hình lên máy chủ. Bộ dò MediaPipe chạy ngay trong trình duyệt, các tài nguyên đều tải từ cùng trang.
 - Bấm **Tắt webcam** để trở về chuột. Đổi sang demo, dùng phím mũi tên, đặt lại hoặc chuyển sang thẻ khác cũng tắt camera và giải phóng thiết bị. Tạm dừng giữ nguyên tranh; webcam vẫn chạy cho đến khi được tắt.
 

@@ -1,6 +1,8 @@
 """Refresh the existing download using only Python's standard library."""
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
+import hashlib
+import json
 
 root = Path(__file__).resolve().parent.parent
 files = {
@@ -20,9 +22,17 @@ for source in files:
     if not (root / source).is_file():
         raise FileNotFoundError(source)
 target = root / "Crimson-Eye-All-in-One.zip"
+# Git may check vendor text out as CRLF on Windows; ship the pinned source bytes.
+pins = {"assets/face-tracking/" + item["name"]: item["sha256"]
+        for item in json.loads((root / "assets/face-tracking/sources.json").read_text())["files"]}
 with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=9) as archive:
     for source, destination in files.items():
-        archive.write(root / source, destination)
+        data = (root / source).read_bytes()
+        if source in pins:
+            if hashlib.sha256(data).hexdigest() != pins[source]:
+                data = data.replace(b"\r\n", b"\n")
+            assert hashlib.sha256(data).hexdigest() == pins[source], source
+        archive.writestr(destination, data)
 with ZipFile(target) as archive:
     assert archive.testzip() is None
     assert archive.read("crimson-eye.html") == (root / "index.html").read_bytes()

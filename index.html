@@ -73,7 +73,8 @@ SOFTWARE.
 <div id="help" hidden>
   <p><strong>EYE - CRIMSON / 168 × 74 GLYPHS</strong></p>
   <p>Di chuyển chuột hoặc chạm vào tranh để đổi hướng nhìn. Nhấp để chớp mắt.</p>
-  <p><strong>C</strong> bật/tắt webcam. Cho phép camera để mắt nhìn theo khuôn mặt lớn nhất trong hình. Không cần micro; hình ảnh chỉ được xử lý trên máy.</p>
+  <p>Trang mở sẵn khuôn mặt cười và yêu cầu camera khi vào. Chọn <strong>Cho phép</strong> để mắt nhìn theo bạn; nếu đã lưu quyền, camera sẽ tự mở.</p>
+  <p><strong>C</strong> bật/tắt webcam. Mắt theo khuôn mặt lớn nhất trong hình. Không cần micro; hình ảnh chỉ được xử lý trên máy.</p>
   <p><strong>M</strong> đổi giữa mắt đơn và khuôn mặt phụ nữ cười kinh dị. Hai mắt có gân máu và cùng nhìn theo bạn.</p>
   <p><strong>Space</strong> tạm dừng · <strong>D</strong> tự chuyển động · <strong>G</strong> glitch · <strong>B</strong> chớp mắt</p>
   <p><strong>↑ ↓ ← →</strong> hướng nhìn · <strong>+ / -</strong> cỡ đồng tử · <strong>R</strong> đặt lại</p>
@@ -89,7 +90,7 @@ SOFTWARE.
 </aside>
 <nav id="controls" aria-label="Điều khiển hiệu ứng">
   <button id="cameraButton" aria-pressed="false" aria-controls="cameraPanel" title="C">Bật webcam</button>
-  <button id="faceButton" aria-pressed="false" title="M">Khuôn mặt cười</button>
+  <button id="faceButton" aria-pressed="true" title="M">Chỉ hiện mắt</button>
   <button id="pause" aria-pressed="false" title="Space">Tạm dừng</button>
   <button id="demo" aria-pressed="false" title="D">Tự chuyển động</button>
   <button id="glitch" aria-pressed="true" title="G">Glitch: bật</button>
@@ -396,7 +397,7 @@ SOFTWARE.
   let ctx=displayContext;
   const $=id=>document.getElementById(id),controls=$("controls"),help=$("help");
   const eyeLayer=document.createElement("canvas");
-  let faceMode=false,cameraState="off",trackingFace=false;
+  let faceMode=true,cameraState="off",trackingFace=false;
   const cameraActive=()=>!["off","error"].includes(cameraState);
   const camera=new window.CrimsonCameraTracker({
     onTarget(x,y) {targetX=x;targetY=y;},
@@ -728,6 +729,7 @@ SOFTWARE.
       return {ok:true,glyphs:N,externalAssets:0,source:"Deathmetal-1/crimson-ascii-eye",depth};
     }
   };
+  if(isSecureContext&&location.protocol!=="file:"&&!document.hidden)camera.start($("cameraVideo"));
 })();
 </script>
 </html>

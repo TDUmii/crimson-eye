@@ -20,7 +20,7 @@ if (!process.argv.includes('--camera')) throw new Error('Pass --camera to explic
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(process.env.CRIMSON_URL || 'http://127.0.0.1:8765/');
-    await page.locator('#cameraButton').click();
+    // Entry starts automatically; the context's saved grant permits capture.
     await page.waitForFunction(() => ['tracking','searching','error'].includes(window.crimsonEye.getState().cameraState), {timeout:45000});
     const samples=[];
     for(let i=0;i<20;i++) {
@@ -35,7 +35,7 @@ if (!process.argv.includes('--camera')) throw new Error('Pass --camera to explic
     });
     await page.locator('#stopCamera').click();
     const teardown = await page.evaluate(() => ({state:window.crimsonEye.getState().cameraState,detached:!document.getElementById('cameraVideo').srcObject,trackState:window.__hardwareTrack?.readyState}));
-    const report = {date:'2026-12-08',physicalCameraAttempted:true,cameraOpened:camera.width>0,camera,sawFace:samples.some(s=>s.trackingFace),states:[...new Set(samples.map(s=>s.cameraState))],yawRange:[Math.min(...samples.map(s=>s.yaw)),Math.max(...samples.map(s=>s.yaw))],teardown,errors,framesSaved:0};
+    const report = {date:'2026-12-08',entry:'Automatic start with pre-granted browser camera permission',physicalCameraAttempted:true,cameraOpened:camera.width>0,camera,sawFace:samples.some(s=>s.trackingFace),states:[...new Set(samples.map(s=>s.cameraState))],yawRange:[Math.min(...samples.map(s=>s.yaw)),Math.max(...samples.map(s=>s.yaw))],teardown,errors,framesSaved:0};
     fs.writeFileSync(path.resolve(__dirname,'../docs/webcam-hardware-verification.json'),JSON.stringify(report,null,2)+'\n');
     console.log(JSON.stringify(report,null,2));
   } finally { await browser.close(); }

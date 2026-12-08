@@ -31,10 +31,12 @@ Code public có thể là phiên bản sau bản quay. Bản nâng cấp 3D cũn
 động thay đổi ánh sáng, nên không cam kết mọi pixel trùng với từng frame.
 
 BẢN WEB
-Mới: C hoặc nút Bật webcam mở camera để mắt nhìn theo người thật.
-Cho phép camera khi trình duyệt hỏi. Không cần quyền micro.
-M hoặc nút Khuôn mặt cười hiện khuôn mặt phụ nữ, tóc và nụ cười
-kinh dị. Mí mắt đối xứng và hai đồng tử nhìn cùng hướng.
+Trang mở sẵn khuôn mặt phụ nữ cười và yêu cầu camera ngay khi vào.
+Đã lưu quyền camera thì tự mở; chưa cấp quyền thì chọn Cho phép
+trong hộp hỏi của trình duyệt. Không cần quyền micro.
+C hoặc nút Bật/Tắt webcam điều khiển camera sau khi vào trang.
+M hoặc nút Chỉ hiện mắt chuyển về mắt đơn; bấm lại trở về khuôn mặt
+cười. Mí mắt đối xứng và hai đồng tử nhìn cùng hướng.
 Lòng trắng mắt có gân máu phân nhánh, di chuyển theo nhãn cầu.
 Xem camera mở hình phản chiếu. Không ghi hoặc gửi ảnh lên máy chủ.
 Bộ nhận diện MediaPipe chạy trên máy, dùng tài nguyên cùng thư mục.

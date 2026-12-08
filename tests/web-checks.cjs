@@ -15,7 +15,7 @@ const review = path.join(root, '.impeccable/review');
 fs.mkdirSync(review, { recursive: true });
 const report = {
   date: '2026-12-08', url,
-  visualScope: 'Woman horror portrait with a sinister smile, no horns, and branched crimson scleral blood vessels.',
+  visualScope: 'Default woman horror portrait with a sinister smile, no horns, branched crimson scleral blood vessels, and automatic camera request on visible HTTPS/localhost entry.',
   checks: [], failures: [], javascriptErrors: [], screenshots: [],
   webcamEvidence: 'Synthetic canvas video with stub detector callbacks for lifecycle checks, plus the real bundled MediaPipe model on blank synthetic video. No physical webcam claim in this report.',
   physicalWebcamReport: 'webcam-hardware-verification.json'
@@ -33,26 +33,32 @@ async function shot(page, name) {
   report.screenshots.push(path.relative(root, path.join(review, name)));
 }
 async function focusArt(page) { await page.locator('#eye').focus(); }
-async function baseChecks(browser) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
+async function denyCamera(context) {
   await context.addInitScript(() => {
     window.__mediaCalls = 0;
-    navigator.mediaDevices.getUserMedia = async constraints => {
+    if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = async constraints => {
       window.__mediaCalls++;
       window.__mediaConstraints = constraints;
       throw new DOMException('Permission denied by test', 'NotAllowedError');
     };
   });
+}
+async function baseChecks(browser) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
+  await denyCamera(context);
   const page = await context.newPage();
   const requests = [];
   page.on('request', request => requests.push(request.url()));
   page.on('pageerror', error => report.javascriptErrors.push(error.message));
   await page.goto(url);
   await page.waitForFunction(() => window.crimsonEye?.selfCheck().ok);
+  await page.waitForFunction(() => window.crimsonEye.getState().cameraState === 'error');
   check('Original 168 x 74 eye renderer is healthy', (await state(page)).glyphs === 12432);
-  check('Eye is the default mode', !(await state(page)).faceMode);
-  check('Camera is never requested on page load', await page.evaluate(() => window.__mediaCalls === 0));
-  check('No model assets loaded before camera activation', !requests.some(value => /face-tracking/.test(value)));
+  check('Woman horror portrait is the default mode', (await state(page)).faceMode);
+  check('Camera permission is requested once automatically on page entry', await page.evaluate(() => window.__mediaCalls === 1));
+  check('Denied automatic camera permission has a recovery message', /quyền|cho phép|từ chối/i.test(await page.locator('#cameraStatus').textContent()));
+  check('No detector assets loaded after camera permission denial', !requests.some(value => /face-tracking/.test(value)));
+  await page.locator('#stopCamera').click();
   await focusArt(page);
   await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(350);
@@ -66,6 +72,8 @@ async function baseChecks(browser) {
   check('Pupil control still works while paused', (await state(page)).pupil > frozen.pupil);
   await page.keyboard.press('r');
   if ((await state(page)).glitch) await page.keyboard.press('g');
+  await page.locator('#faceButton').click();
+  check('Default portrait can switch to the original single eye', !(await state(page)).faceMode);
   await shot(page, 'eye-desktop.png');
   const eyePixels = await checksum(page);
   await page.locator('#faceButton').click();
@@ -86,7 +94,7 @@ async function baseChecks(browser) {
   await page.keyboard.press('Escape');
   check('Escape dismisses help', !(await page.locator('#help').isVisible()));
   await page.locator('#cameraButton').click();
-  await page.waitForFunction(() => window.__mediaCalls === 1);
+  await page.waitForFunction(() => window.__mediaCalls === 2);
   await page.waitForFunction(() => !['starting', 'loading', 'requesting', 'pending'].includes(window.crimsonEye.getState().cameraState));
   check('Denied camera permission has a recovery message', /quyền|cho phép|từ chối/i.test(await page.locator('#cameraStatus').textContent()));
   check('Camera denial leaves no active webcam', await page.evaluate(() => !document.getElementById('cameraVideo').srcObject));
@@ -99,13 +107,15 @@ async function baseChecks(browser) {
 async function responsiveChecks(browser) {
   for (const viewport of [{ width: 375, height: 812 }, { width: 812, height: 375 }]) {
     const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    await denyCamera(context);
     const page = await context.newPage();
     page.on('pageerror', error => report.javascriptErrors.push(error.message));
     await page.goto(url);
     await page.waitForFunction(() => window.crimsonEye);
+    await page.waitForFunction(() => window.crimsonEye.getState().cameraState === 'error');
+    await page.locator('#stopCamera').click();
     check(`${viewport.width}px reduced motion starts paused without glitch`, (await state(page)).paused && !(await state(page)).glitch);
-    await page.locator('#faceButton').click();
-    check(`${viewport.width}px face mode remains available`, (await state(page)).faceMode);
+    check(`${viewport.width}px portrait is shown by default`, (await state(page)).faceMode);
     const sizes = await page.evaluate(() => {
       const art = document.getElementById('eye').getBoundingClientRect();
       const buttons = [...document.querySelectorAll('#controls button')].map(button => {
@@ -123,10 +133,14 @@ async function responsiveChecks(browser) {
 }
 async function offlineChecks(browser) {
   const context = await browser.newContext({ offline: true, reducedMotion: 'reduce' });
+  await denyCamera(context);
   const page = await context.newPage();
   page.on('pageerror', error => report.javascriptErrors.push(error.message));
   await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
   await page.waitForFunction(() => window.crimsonEye?.selfCheck().ok);
+  check('Offline file opens the portrait without requesting camera', (await state(page)).faceMode && await page.evaluate(() => window.__mediaCalls === 0));
+  await page.locator('#faceButton').click();
+  check('Offline file can still switch to the original eye', !(await state(page)).faceMode);
   await page.locator('#faceButton').click();
   check('Horror portrait and eye still work from a file while offline', (await state(page)).faceMode && await page.locator('#eye').isVisible());
   await context.close();
@@ -136,6 +150,7 @@ async function cameraChecks(browser) {
   await context.addInitScript(() => {
     window.__mediaCalls = 0;
     window.__cameraStreams = [];
+    window.__delayCamera = sessionStorage.getItem('delayCamera') === 'yes';
     window.__cameraDetections = [{ boundingBox: { originX: 70, originY: 150, width: 120, height: 160 } }];
     navigator.mediaDevices.getUserMedia = async constraints => {
       window.__mediaCalls++;
@@ -169,9 +184,11 @@ async function cameraChecks(browser) {
   const page = await context.newPage();
   page.on('pageerror', error => report.javascriptErrors.push(error.message));
   await page.goto(url);
-  await page.locator('#cameraButton').click();
   await page.waitForFunction(() => window.crimsonEye.getState().trackingFace);
-  check('Webcam starts only after explicit activation', await page.evaluate(() => window.__mediaCalls === 1));
+  check('Previously allowed webcam starts tracking automatically without a click', await page.evaluate(() => window.__mediaCalls === 1));
+  await page.reload();
+  await page.waitForFunction(() => window.crimsonEye.getState().trackingFace);
+  check('Reload automatically restarts an allowed webcam exactly once', await page.evaluate(() => window.__mediaCalls === 1));
   check('Webcam requests video without microphone', await page.evaluate(() => window.__mediaConstraints.audio === false && !!document.getElementById('cameraVideo').srcObject && !document.getElementById('cameraVideo').srcObject.getAudioTracks().length));
   check('Tracking uses same-origin bundled detector assets', await page.evaluate(() => Object.values(window.__detectorOptions.fileset).every(value => value.startsWith(location.origin)) && window.__detectorOptions.options.runningMode === 'VIDEO'));
   await page.waitForFunction(() => window.crimsonEye.getState().yaw > 0.15);
@@ -212,6 +229,14 @@ async function cameraChecks(browser) {
     delete document.hidden;
   });
   check('Hiding the page stops webcam and releases tracks', (await state(page)).cameraState === 'off' && await page.evaluate(() => window.__cameraStreams.every(stream => stream.getTracks().every(track => track.readyState === 'ended'))));
+  await page.evaluate(() => sessionStorage.setItem('delayCamera', 'yes'));
+  await page.reload();
+  await page.waitForFunction(() => typeof window.__resolveCamera === 'function');
+  check('Automatic permission request remains cancellable while pending', await page.evaluate(() => window.__mediaCalls === 1) && /Hủy/.test(await page.locator('#cameraButton').textContent()));
+  await page.locator('#cameraButton').click();
+  await page.evaluate(() => window.__resolveCamera());
+  await page.waitForFunction(() => window.__cameraStreams.every(stream => stream.getTracks().every(track => track.readyState === 'ended')));
+  check('Cancelled automatic request releases its late stream', (await state(page)).cameraState === 'off');
   await context.close();
 }
 async function realDetectorChecks(browser) {
@@ -232,7 +257,6 @@ async function realDetectorChecks(browser) {
   page.on('pageerror', error => report.javascriptErrors.push(error.message));
   page.on('request', request => requests.push(request.url()));
   await page.goto(url);
-  await page.locator('#cameraButton').click();
   await page.waitForFunction(() => ['searching', 'error'].includes(window.crimsonEye.getState().cameraState), null, { timeout: 45000 });
   check('Real bundled MediaPipe model and WASM initialize in Chromium', (await state(page)).cameraState === 'searching');
   check('Real detector does not see a face in blank synthetic video', !(await state(page)).trackingFace);
@@ -244,12 +268,15 @@ async function realDetectorChecks(browser) {
 }
 async function profileChecks(browser) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  await denyCamera(context);
   const page = await context.newPage();
   await page.goto(url);
   await page.waitForFunction(() => window.crimsonEye);
+  await page.waitForFunction(() => window.crimsonEye.getState().cameraState === 'error');
+  await page.locator('#stopCamera').click();
   report.rendererPerformance = {};
   for (const mode of ['eye', 'horrorPortrait']) {
-    if (mode === 'horrorPortrait') await page.locator('#faceButton').click();
+    if ((await state(page)).faceMode !== (mode === 'horrorPortrait')) await page.locator('#faceButton').click();
     const samples = await page.evaluate(async () => {
       const samples = [];
       let previous = window.crimsonEye.getState().renderCount, warmup = 12;
